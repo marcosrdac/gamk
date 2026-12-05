@@ -24,7 +24,7 @@ Schema 3 uses flat analysis lifecycle directories: `.ai/analyses/doing/`, `.ai/a
 
 ## Worktree lifecycle
 
-Worktrees are temporary execution spaces. Every project using GAMK receives the same basic closure rule through the shared `AGENTS.md` template: close the task, integrate the branch, verify that the worktree is clean and has no active `work/doing/` task, remove it from another base checkout, delete only the merged branch with `git branch -d`, and run `git worktree prune`. Dirty, active, detached, current, or unmerged worktrees are preserved rather than force-removed.
+Worktrees are temporary execution spaces. A verified implementation in a feature worktree is an intermediate state, not a delivered result. Every project using GAMK receives the same handoff rule through the shared `AGENTS.md` template: inspect the project's delivery path, keep the task active while integration/PR/release/cleanup is awaiting a user choice, and ask proactively instead of presenting the isolated branch as complete. After the route is authorized, close the task as required by the Git invariant, integrate the branch, verify that the worktree is clean and has no active `work/doing/` task, remove it from another base checkout, delete only the merged branch with `git branch -d`, and run `git worktree prune`. Dirty, active, detached, current, or unmerged worktrees are preserved rather than force-removed.
 
 The mother repository provides `.ai/workflows/20261102_2321_finish-completed-worktree.md` and `scripts/finish-worktree.py` for a dry-run-first implementation of those checks.
 

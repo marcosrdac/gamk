@@ -103,6 +103,22 @@ class InstallerTests(unittest.TestCase):
                 self.assertIn(shared_contract, root)
                 self.assertIn(shared_contract, template)
 
+    def test_agents_require_delivery_handoff_before_claiming_completion(self):
+        for path in (
+            REPOSITORY / "AGENTS.md",
+            REPOSITORY / ".ai" / "templates" / "project" / "AGENTS.md",
+        ):
+            text = path.read_text(encoding="utf-8")
+            for contract in (
+                "A task is complete only when its implementation is verified and its delivery boundary is satisfied",
+                "If the delivery path is already explicit and authorized, continue through the safe project workflow.",
+                "If it is not explicit, keep the task in `work/doing/`",
+                "A request to fix or build authorizes the in-scope implementation and verification",
+                "If the user explicitly chooses to leave the result isolated",
+            ):
+                with self.subTest(path=path, contract=contract):
+                    self.assertIn(contract, text)
+
     def test_documented_ai_tree_matches_lifecycle_layout(self):
         for path in (
             REPOSITORY / "AGENTS.md",

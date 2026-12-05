@@ -18,7 +18,7 @@ If this file is in your context, you have already received the repository's root
 
 ### Worktree lifecycle
 
-A dedicated worktree is temporary execution space, not permanent project inventory. When its task is complete:
+A dedicated worktree is temporary execution space, not permanent project inventory. After implementation and verification pass and the user has chosen or authorized the delivery route, run the following as one uninterrupted handoff. For direct integration, close the task immediately before the merge to satisfy the Git invariant; if integration fails, reopen or checkpoint the task instead of claiming delivery.
 
 1. Close the task: move it to `work/closed/done/` or `work/closed/wontdo/`, leaving `work/doing/` empty.
 2. Verify tests and integrate the branch into the project's approved base branch.
@@ -41,6 +41,16 @@ git worktree prune
 ```
 
 Never remove the current worktree, a dirty worktree, or an unmerged branch. Never use `git worktree remove --force` or `git branch -D` to bypass an unresolved condition. If cleanup is blocked, preserve the worktree and resolve the reported task, data, or integration issue explicitly.
+
+### Completion and delivery handoff
+
+A verified implementation in an isolated branch/worktree is an intermediate state, not a delivered result. A task is complete only when its implementation is verified and its delivery boundary is satisfied: integrated into the approved base branch, submitted through the project's required PR/review flow, released, or explicitly left isolated at the user's request.
+
+- Before ending a change or build task, inspect the applicable workflows and current Git state for the expected delivery path: direct integration, `dev`/`main`, pull request, review, push, release, or worktree cleanup.
+- If the delivery path is already explicit and authorized, continue through the safe project workflow. If it is not explicit, keep the task in `work/doing/`, report exactly what is ready and what remains, and proactively ask whether to continue through the appropriate integration, PR, release, or cleanup steps.
+- A request to diagnose, review, explain, or propose does not authorize implementation or delivery. A request to fix or build authorizes the in-scope implementation and verification, but it does not silently authorize a merge, push, PR, release, external message, or other consequential handoff that the user has not chosen.
+- Do not describe an isolated implementation as “concluído”, “resolvido” or “entregue”. Use language such as “implementação verificada no worktree `<path>`; aguardando destino de entrega” until the delivery boundary is satisfied.
+- If the user explicitly chooses to leave the result isolated, record that boundary in the task and final response; only then may the task be closed without integration or cleanup.
 
 ## 2. Repository Memory — `.ai/`
 
@@ -114,7 +124,7 @@ Reference associated analyses, forms, decisions, wiki pages, and logs. Use the t
 ### Execution protocol
 
 1. **Inspect `doing/` first.** Read task documents by ascending `ORDER`, reconstruct their context, and continue the active task unless the user's objective overrides it. If none is active, resume the lowest-order paused task. At most one task should be active per worktree.
-2. **Completion:** verify criteria, update the task, move to `closed/done/`, remove `ORDER`, and resume the next paused task.
+2. **Completion:** a task's final completion requires its implementation, verification, and delivery boundary to succeed. Once the route is authorized, the final handoff may move the task to `closed/done/` immediately before integration when the Git invariant requires an empty `work/doing/`; if integration, PR, release, or cleanup is still awaiting a user choice, keep the task in `work/doing/` and ask proactively instead of presenting the implementation as complete.
 3. **Interruption:** checkpoint progress and next action, set `status: paused`, record reason/time, and insert the new active task ahead using a lower available `ORDER`. Preserve relative ordering. This supports last-paused-first-resumed by default.
 4. **External blocker:** record dependency, unblock condition, and checkpoint; move to `pool/blocked/`. When resolved, return to `doing/` or `next/` according to context.
 5. **Empty `doing/`:** promote the lowest-order task from `next/` to `doing/` as `010_...`, mark active, and execute.

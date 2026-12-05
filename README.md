@@ -336,7 +336,9 @@ Every substantive activity gets a task in `.ai/work/`. Keep the branch, worktree
 
 ### 2. Work in an isolated worktree
 
-Create feature worktrees under `.git-worktrees/`, make the branch clean and testable, and integrate completed work directly into `main`. GAMK does not use a `dev` branch.
+Create feature worktrees under `.git-worktrees/`, make the branch clean and testable, and deliver the change through the approved route. GAMK does not use a `dev` branch; its current route is direct integration into `main` after explicit authorization.
+
+A verified implementation in a feature worktree is not yet a delivered change. If the user has not specified the delivery boundary, keep the task active, state what is ready and what remains, and ask whether to integrate, open a PR/review, push, release, or clean up. Do not use a completion tone while the change remains isolated.
 
 ### 3. Change shared instructions through the generator
 
@@ -363,10 +365,10 @@ The tests cover safe preflight, installation modes, provenance compatibility, st
 
 ### 5. Close and clean the worktree
 
-A worktree is temporary execution space, not permanent project inventory. When a task is done:
+A worktree is temporary execution space, not permanent project inventory. A task is done only after its delivery boundary is satisfied, or after the user explicitly chooses to leave it isolated. Once the route is authorized, the integration sequence is:
 
 ```text
-create → implement → test → close task → integrate into main
+create → implement → test → choose/authorize delivery → close task → integrate into main
        → dry-run cleanup → apply cleanup
 ```
 
