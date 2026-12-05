@@ -174,7 +174,7 @@ The directories have distinct jobs:
 - `work/` is the execution queue: active, next, backlog, blocked, done, and abandoned work;
 - `logs/` is the chronological project journal;
 - `wiki/` is the current, consolidated project knowledge; `wiki/INDEX.md` catalogs and routes its pages;
-- `analyses/` stores substantial research with evidence and conclusions;
+- `analyses/` stores substantial research with evidence and conclusions; active analysis folders are direct children, while completed or abandoned folders live under `closed/done/` or `closed/wontdo/`;
 - `decisions/` stores durable commitments and trade-offs;
 - `forms/` stores structured, asynchronous user decisions;
 - `global/` is optional shared context, either a directory or local symlink;
@@ -244,7 +244,7 @@ The source manifest at `global/manifest.json` identifies the GAMK source and str
 ```json
 {
   "format": "gamk-source",
-  "schema_version": 3,
+  "schema_version": 4,
   "repository_name": "gamk"
 }
 ```
@@ -254,7 +254,7 @@ A full or local consumer receives `.ai/global-manifest.json`:
 ```json
 {
   "format": "gamk-consumer",
-  "schema_version": 3,
+  "schema_version": 4,
   "source_url": null,
   "base_commit": "<full Git commit>",
   "installation_mode": "full"
@@ -263,7 +263,7 @@ A full or local consumer receives `.ai/global-manifest.json`:
 
 The consumer manifest records a credential-free source URL when available, the full source commit used for installation, the structural schema, and the installation mode. It never records the machine-specific absolute path stored in `.ai/global`.
 
-Schema 3 uses `analyses/doing`, `analyses/done`, and `analyses/wontdo` as flat research states. Existing consumer projects are not migrated or rewritten automatically; their local state remains untouched until an explicit, user-approved migration.
+Schema 4 keeps active analysis folders directly under `.ai/analyses/` and moves completed or abandoned folders to `.ai/analyses/closed/done/` or `.ai/analyses/closed/wontdo/`. Every analysis is a folder with a required `README.md`; supporting material stays inside that folder. Existing consumer projects with schema 2 or 3 are not migrated or rewritten automatically. An agent-led, user-approved migration must preserve each analysis folder, move active folders to the root and closed folders to their matching `closed/` destination, then update provenance only after the migration is complete.
 
 GAMK still reads the previous `git-ai-global-source`, `git-ai-global-consumer`, and `git-ai-global` identifiers so existing installations are not made unreadable by the public rename. New installations write GAMK identifiers.
 
@@ -317,6 +317,9 @@ gamk/
 │   ├── logs/                        Project journal
 │   ├── wiki/                        Current architecture/operations knowledge
 │   │   └── INDEX.md                 Wiki page catalog and navigation entrypoint
+│   ├── analyses/                    Active analysis folders and closed archive
+│   │   ├── YYYYMMDD_HHMM_slug/      Active analysis with required README.md
+│   │   └── closed/{done,wontdo}/    Completed or abandoned analysis folders
 │   ├── decisions/                   Architectural commitments
 │   ├── templates/project/           Local consumer AGENTS.md template
 │   ├── rules/                       Mother-local mandatory rules and index

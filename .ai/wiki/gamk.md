@@ -8,7 +8,7 @@ This repository is GAMK — Git Agent Memory Kit. It preserves a reusable `.ai/`
 
 `.ai/global-manifest.json` records the `gamk-consumer` format, installation mode, schema version, source URL (with URL credentials stripped), and full source base commit. It must not contain machine-specific absolute paths. A missing source origin is represented as `null`. Local mode intentionally has no personal `.ai/global` link. The installer still reads the legacy `git-ai-global-consumer` identifier for compatibility.
 
-Schema 3 uses flat analysis lifecycle directories: `.ai/analyses/doing/`, `.ai/analyses/done/`, and `.ai/analyses/wontdo/`. New installations create these paths. Existing consumer projects with schema 2 are not rewritten automatically; an agent-led migration must preserve or deliberately reconstruct their existing `.ai/analyses/closed/` content before updating provenance.
+Schema 4 keeps active analysis folders directly under `.ai/analyses/` and stores completed or abandoned folders under `.ai/analyses/closed/done/` or `.ai/analyses/closed/wontdo/`. Each analysis is a complete folder with a required `README.md`; supporting material stays inside it. New installations create the closed destinations. Existing consumer projects with schema 2 or 3 are not rewritten automatically; an agent-led migration must preserve each existing analysis folder, move it to the matching schema 4 destination, and update provenance only after migration is complete.
 
 ## Commands and safety
 

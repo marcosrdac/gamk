@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Sequence
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 PROJECT_NAME = "GAMK"
 PROJECT_SLUG = "gamk"
 SOURCE_MANIFEST_FORMAT = "gamk-source"
@@ -23,7 +23,7 @@ LEGACY_REPOSITORY_NAME = "git-ai-global"
 MANIFEST = Path(".ai/global-manifest.json")
 PROJECT_DIRECTORIES = (
     "decisions", "forms/creating", "forms/pending", "forms/answered",
-    "analyses/doing", "analyses/done", "analyses/wontdo",
+    "analyses/closed/done", "analyses/closed/wontdo",
     "logs", "rules", "skills", "templates", "wiki", "work/doing", "work/next",
     "work/pool/backlog", "work/pool/blocked", "work/pool/ideas",
     "work/closed/done", "work/closed/wontdo", "workflows",
@@ -333,6 +333,12 @@ Inspect relevant files before changing anything:
 - Consumer template: `{consumer_agents}`
 - Existing target context: `{target.ai_dir}`
 - Files that will be added if installation is approved: `{target.root / 'AGENTS.md'}`, `{target.root / MANIFEST}`, and the documented `.ai/` directory structure.
+
+Analysis-layout migration:
+- Do not rewrite existing analysis content automatically.
+- For schema 2, move each folder from `analyses/doing/` to `analyses/`, preserving any existing `analyses/closed/` folders.
+- For schema 3, move active folders from `analyses/doing/` to `analyses/`, completed folders from `analyses/done/` to `analyses/closed/done/`, and abandoned folders from `analyses/wontdo/` to `analyses/closed/wontdo/`.
+- Preserve each analysis directory, its `README.md`, and supporting material; update provenance only after the approved migration is complete.
 
 Preserve project instructions, current behavior, and legacy material. Integrate an existing root AGENTS.md responsibly; do not replace it wholesale. Explain structural changes and tradeoffs, identify legacy content requiring reconstruction, and ask the user before consequential or uncertain edits. Do not delete residual files merely to match the template.
 

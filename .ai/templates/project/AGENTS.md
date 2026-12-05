@@ -70,9 +70,14 @@ A verified implementation in an isolated branch/worktree is an intermediate stat
 ├── wiki/             # Living project knowledge base
 │   └── INDEX.md      # Wiki page catalog and navigation entrypoint
 ├── analyses/         # Research, evidence, analysis
-│   ├── doing/
-│   ├── done/
-│   └── wontdo/
+│   ├── YYYYMMDD_HHMM_slug/
+│   │   ├── README.md  # Required entrypoint
+│   │   └── ...
+│   └── closed/
+│       ├── done/
+│       │   └── YYYYMMDD_HHMM_slug/
+│       └── wontdo/
+│           └── YYYYMMDD_HHMM_slug/
 ├── decisions/        # Significant decisions and rationale
 ├── forms/            # Structured asynchronous user decisions
 │   ├── creating/
@@ -184,29 +189,33 @@ Substantial research and analysis intended for both agents and human reading. An
 
 ```text
 analyses/
-├── doing/
-│   └── YYYYMMDD_HHMM_slug/
-│       ├── README.md       # Required entrypoint
-│       └── ...             # Research, evidence, analyses, figures
-├── done/
-│   └── YYYYMMDD_HHMM_slug/
-│       ├── README.md
-│       └── ...
-└── wontdo/
-    └── YYYYMMDD_HHMM_slug/
-        ├── README.md
-        └── ...
+├── YYYYMMDD_HHMM_slug/
+│   ├── README.md           # Required entrypoint
+│   └── ...                 # Research, evidence, analyses, figures
+└── closed/
+    ├── done/
+    │   └── YYYYMMDD_HHMM_slug/
+    │       ├── README.md
+    │       └── ...
+    └── wontdo/
+        └── YYYYMMDD_HHMM_slug/
+            ├── README.md
+            └── ...
 ```
 
-- `README.md` controls the analysis's state and summarizes its objective, methodology, progress, findings, evidence, uncertainties, and next steps.
+- Each analysis is a directory named `YYYYMMDD_HHMM_<slug>/`; never create an analysis as a loose Markdown file directly under `analyses/`.
+- Active or paused analyses live directly under `analyses/`, so listing that directory shows them immediately. Do not create an `analyses/doing/` directory.
+- `README.md` is required at the root of every analysis directory and controls the analysis's state, summarizing its objective, methodology, progress, findings, evidence, uncertainties, and next steps.
 - YAML must identify `status`, originating `work` task, and relevant relationships.
-- Use `status: active | paused` while in `doing/`; document interruptions.
+- Use `status: active | paused` while the analysis is directly under `analyses/`; document interruptions.
 - Organize supporting material freely, preserving navigability and traceability.
-- Analyses may remain open, paused, or awaiting additional information in `doing/`; completed or abandoned analyses move to `done/` or `wontdo/`.
+- Analyses may remain open, paused, or awaiting additional information while directly under `analyses/`; completed or abandoned analyses move as whole directories to `closed/done/` or `closed/wontdo/`.
+- Move the entire analysis directory, including `README.md` and supporting material; never move only its README.
 - Close as `done` when the defined research scope is satisfied; use `wontdo` for abandoned analyses, explaining why.
 - Separate evidence, interpretation, hypotheses, and unresolved questions.
 - Link resulting forms, decisions, wiki pages, and logs.
 - Transfer durable findings to `wiki/` when appropriate.
+- The task that tracks the work remains separate in `work/`; it references the analysis directory but does not replace it.
 
 Analyses are designed for repeated consultation, including directly by the user. They must remain understandable independently of their originating task or conversation.
 

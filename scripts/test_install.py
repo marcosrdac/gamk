@@ -67,6 +67,8 @@ class InstallerTests(unittest.TestCase):
         self.assertIn(install.source_identity(REPOSITORY)[0], result.stdout)
         self.assertIn("do not replace it wholesale", result.stdout)
         self.assertIn(str(REPOSITORY / ".ai" / "templates" / "project" / "AGENTS.md"), result.stdout)
+        self.assertIn("Analysis-layout migration:", result.stdout)
+        self.assertIn("Preserve each analysis directory", result.stdout)
 
     def test_root_and_consumer_agents_are_aligned(self):
         root = (REPOSITORY / "AGENTS.md").read_text(encoding="utf-8")
@@ -87,6 +89,9 @@ class InstallerTests(unittest.TestCase):
             "**Project instructions:** At startup, discover applicable project rules in `.ai/rules/`",
             "`wiki/INDEX.md` is the required navigation entrypoint whenever the wiki contains pages.",
             "update `wiki/INDEX.md` in the same change",
+            "Each analysis is a directory named `YYYYMMDD_HHMM_<slug>/`",
+            "Active or paused analyses live directly under `analyses/`",
+            "move as whole directories to `closed/done/` or `closed/wontdo/`",
             "## 3. Work Management",
             "## 4. Logs",
             "## 5. Wiki",
@@ -131,12 +136,19 @@ class InstallerTests(unittest.TestCase):
 
             with self.subTest(path=path, section="analyses"):
                 for line in (
-                    "│   ├── doing/",
-                    "│   ├── done/",
-                    "│   └── wontdo/",
+                    "│   ├── YYYYMMDD_HHMM_slug/",
+                    "│   │   ├── README.md",
+                    "│   │   └── ...",
+                    "│   └── closed/",
+                    "│       ├── done/",
+                    "│       │   └── YYYYMMDD_HHMM_slug/",
+                    "│       └── wontdo/",
+                    "│           └── YYYYMMDD_HHMM_slug/",
                 ):
                     self.assertIn(line, analyses)
-                self.assertNotIn("closed/", analyses)
+                self.assertNotIn("doing/", analyses)
+                self.assertNotIn("│   ├── done/", analyses)
+                self.assertNotIn("│   ├── wontdo/", analyses)
             with self.subTest(path=path, section="decisions"):
                 self.assertNotIn("doing/", decisions)
                 self.assertNotIn("closed/", decisions)
@@ -315,10 +327,12 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue((root / "AGENTS.md").is_file())
         self.assertTrue((root / ".ai" / "work" / "doing").is_dir())
-        self.assertTrue((root / ".ai" / "analyses" / "doing").is_dir())
-        self.assertTrue((root / ".ai" / "analyses" / "done").is_dir())
-        self.assertTrue((root / ".ai" / "analyses" / "wontdo").is_dir())
-        self.assertFalse((root / ".ai" / "analyses" / "closed").exists())
+        self.assertTrue((root / ".ai" / "analyses").is_dir())
+        self.assertTrue((root / ".ai" / "analyses" / "closed" / "done").is_dir())
+        self.assertTrue((root / ".ai" / "analyses" / "closed" / "wontdo").is_dir())
+        self.assertFalse((root / ".ai" / "analyses" / "doing").exists())
+        self.assertFalse((root / ".ai" / "analyses" / "done").exists())
+        self.assertFalse((root / ".ai" / "analyses" / "wontdo").exists())
         self.assertFalse((root / ".ai" / "investigations").exists())
         self.assertFalse((root / ".ai" / "templates" / "project" / "AGENTS.md").exists())
         self.assertEqual((root / ".ai" / "global").resolve(), REPOSITORY / "global")
@@ -336,21 +350,48 @@ class InstallerTests(unittest.TestCase):
         )
         self.assertIn("ignore `.ai/global`", result.stdout)
 
-    def test_analysis_structure_contract_is_flat(self):
-        self.assertEqual(install.SCHEMA_VERSION, 3)
-        self.assertIn("analyses/doing", install.PROJECT_DIRECTORIES)
-        self.assertIn("analyses/done", install.PROJECT_DIRECTORIES)
-        self.assertIn("analyses/wontdo", install.PROJECT_DIRECTORIES)
-        self.assertNotIn("analyses/closed/done", install.PROJECT_DIRECTORIES)
-        self.assertNotIn("analyses/closed/wontdo", install.PROJECT_DIRECTORIES)
+    def test_analysis_structure_contract_has_root_active_and_closed_states(self):
+        self.assertEqual(install.SCHEMA_VERSION, 4)
+        self.assertIn("analyses/closed/done", install.PROJECT_DIRECTORIES)
+        self.assertIn("analyses/closed/wontdo", install.PROJECT_DIRECTORIES)
+        self.assertNotIn("analyses/doing", install.PROJECT_DIRECTORIES)
+        self.assertNotIn("analyses/done", install.PROJECT_DIRECTORIES)
+        self.assertNotIn("analyses/wontdo", install.PROJECT_DIRECTORIES)
         for wrapper in (
             REPOSITORY / "scripts" / "copy-install.sh",
             REPOSITORY / "scripts" / "copy-install.ps1",
         ):
             text = wrapper.read_text(encoding="utf-8")
-            self.assertIn("analyses/done", text)
-            self.assertIn("analyses/wontdo", text)
-            self.assertNotIn("analyses/closed", text)
+            self.assertIn("analyses/closed/done", text)
+            self.assertIn("analyses/closed/wontdo", text)
+            self.assertNotIn("analyses/doing", text)
+            self.assertNotIn("analyses/done", text)
+            self.assertNotIn("analyses/wontdo", text)
+
+    def test_source_analysis_folders_are_root_active_or_closed_complete_directories(self):
+        analysis_root = REPOSITORY / ".ai" / "analyses"
+        self.assertFalse((analysis_root / "doing").exists())
+        self.assertFalse((analysis_root / "done").exists())
+        self.assertFalse((analysis_root / "wontdo").exists())
+        self.assertFalse(any(path.is_file() for path in analysis_root.iterdir()))
+
+        for child in analysis_root.iterdir():
+            if child.name == "closed":
+                continue
+            with self.subTest(active_analysis=child):
+                self.assertTrue(child.is_dir())
+                self.assertTrue((child / "README.md").is_file())
+
+        closed = analysis_root / "closed"
+        for state in ("done", "wontdo"):
+            state_dir = closed / state
+            self.assertTrue(state_dir.is_dir())
+            for child in state_dir.iterdir():
+                if child.name == ".gitkeep":
+                    continue
+                with self.subTest(closed_analysis=child, state=state):
+                    self.assertTrue(child.is_dir())
+                    self.assertTrue((child / "README.md").is_file())
 
     def test_status_reports_not_installed_without_writing(self):
         root = self.project()
