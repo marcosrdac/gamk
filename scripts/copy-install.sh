@@ -45,6 +45,8 @@ for directory in \
 done
 
 cp "$SOURCE_ROOT/.ai/templates/project/AGENTS.md" "$TARGET_ROOT/AGENTS.md"
+mkdir -p "$TARGET_ROOT/.ai/templates"
+cp "$SOURCE_ROOT/.ai/templates/project/.ai/templates/work-item.md" "$TARGET_ROOT/.ai/templates/work-item.md"
 printf 'Files copied into %s\n' "$TARGET_ROOT"
 printf '%s\n' \
     'This minimal installer did not configure a global link or write a provenance manifest.' \

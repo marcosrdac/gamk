@@ -147,6 +147,8 @@ def main() -> int:
             raise AssertionError("copy install did not copy AGENTS.md")
         if not (copy_target / ".ai" / "work" / "doing").is_dir():
             raise AssertionError("copy install did not create the work directory")
+        if not (copy_target / ".ai" / "templates" / "work-item.md").is_file():
+            raise AssertionError("copy install did not copy work-item.md")
         if (copy_target / ".ai" / "global-manifest.json").exists():
             raise AssertionError("copy install unexpectedly wrote provenance")
         assert_contains(copied, "Files copied")

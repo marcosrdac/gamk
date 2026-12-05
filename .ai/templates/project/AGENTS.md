@@ -93,6 +93,7 @@ A verified implementation in an isolated branch/worktree is an intermediate stat
 │       ├── SKILL.md  # Required entrypoint
 │       └── ...
 └── templates/        # Document and artifact templates
+    └── work-item.md  # Markdown-first task template
 ```
 
 **Discovery:** Treat `.ai/` as the repository's persistent memory. Explore directories using `ls`, `find`, `rg --files`, or equivalents. Use filename prefixes, sorting, and filtering for efficient navigation. Proactively inspect related files, follow references, and investigate dependencies, previous decisions, and documentation. When uncertain, expand the search rather than assume information is irrelevant. Never sacrifice understanding to reduce context consumption.
@@ -117,19 +118,46 @@ A verified implementation in an isolated branch/worktree is an intermediate stat
 
 ### Task documents
 
-Each task is a single Markdown file containing YAML frontmatter, objective, plan, progress, relevant history/decisions, next action, and completion criteria. Keep it accurate, current, and independently resumable.
+Each task is a single Markdown file. When available, start from `.ai/templates/work-item.md`. Keep the YAML frontmatter as a compact, machine-readable projection for routing and resumption, and keep the Markdown body as the canonical, human-readable task record. A task must remain accurate, current, and independently resumable.
 
 ```yaml
 ---
 status: active
 branch: feat/example
 worktree: .git-worktrees/example
+origin: user conversation
+objective: <observable outcome>
+summary: <brief current-state summary>
+next_action: <immediate next action>
+updated: YYYY-MM-DD
+progress:
+  completed: 0
+  total: 0
+blockers: []
+related_work: []
 ---
 ```
 
-In `doing/`, use `status: active | paused`. For interruptions, record `paused_at` and `pause_reason`. For blockers, record `blocked_at`, `blocked_reason`, `unblock_condition`, and `previous_state`.
+The directory is the lifecycle authority. In `doing/`, use `status: active | paused`; in `next/`, use `status: planned`; in `pool/backlog/`, `pool/ideas/`, and `pool/blocked/`, use `status: backlog`, `idea`, or `blocked`; and in `closed/`, use `status: done | wontdo`. For interruptions, record `paused_at` and `pause_reason`. For blockers, record `blocked_at`, `blocked_reason`, `unblock_condition`, and `previous_state`.
 
 Reference associated analyses, forms, decisions, wiki pages, and logs. Use the timestamp and slug (without `ORDER`) as stable task references.
+
+### Work-item maintenance
+
+- Keep YAML concise: use it for lifecycle/routing metadata, `objective`, a short `summary`, `next_action`, `updated`, progress counts, blockers, and related-work references. Do not duplicate the full plan, findings, or validation evidence there.
+- Treat the Markdown body as the canonical task-specific narrative. Keep the `Overview` and `Work checklist` current throughout execution, not only at handoff.
+- Put the executable plan in checked Markdown tasks. Preserve completed items, add newly discovered work, and keep the checklist separate from acceptance criteria: executing the plan does not by itself prove the objective was achieved.
+- Keep `progress.completed` and `progress.total` as the compact count of checked and total checklist items, unless the Markdown explains a deliberately different measure.
+- Surface current state, next action, attention required, open questions, and blockers near the top so a quick inspection does not require reconstructing the conversation.
+- Record investigations, failed attempts, negative results, hypotheses, and confirmed findings when they affect subsequent work. Distinguish evidence from interpretation.
+- Distinguish user requirements, agent decisions, assumptions, proposed alternatives, and decisions requiring human approval. Record durable commitments in `decisions/` and link them.
+- Keep the implementation map current as files or components change.
+- Maintain a reverse-chronological activity log. Preserve historical entries; correct factual errors explicitly rather than rewriting history to match the latest understanding.
+- Record exact validation commands, environment/scope, results, and whether evidence is local, CI, or hosted. Mark checks not run and explain why.
+- Omit optional sections that have no meaningful content. Do not invent findings, questions, decisions, or evidence to fill the template.
+- Synchronize YAML with the Markdown after meaningful state changes, especially `status`, `summary`, `next_action`, `updated`, progress counts, blockers, and delivery state.
+- Before ending or handing off a session, ensure another agent can resume from the task file without relying on conversation history.
+- When closing an item, preserve the checklist and validation evidence, update the owning wiki/current-state and backlog as applicable, set `next_action: none`, clear blockers, and move the file to the appropriate closed directory.
 
 ### Execution protocol
 
@@ -339,6 +367,8 @@ Discover installed skills by listing `.ai/skills/` and optional `.ai/global/skil
 Reusable structures for tasks, logs, decisions, analyses, forms, rules, workflows, skills, and other artifacts.
 
 - Discover templates through directory listings.
+- Start work items from `.ai/templates/work-item.md` when it is available. It is installed from the source template package and is designed to be adapted, not copied verbatim into every task.
+- The work-item template makes Markdown the canonical human-readable task record and YAML a compact routing/resumption projection; follow its section order and maintenance guidance.
 - Use the appropriate template when creating an artifact.
 - Adapt templates to actual requirements; avoid unnecessary or empty sections.
 - Improve templates when recurring shortcomings become evident.

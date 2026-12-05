@@ -101,6 +101,11 @@ class InstallerTests(unittest.TestCase):
             "`skills/` is a container of skill directories",
             "`skills/` is not a flat collection of skill files",
             "each skill is a directory, never a loose Markdown file directly under `skills/`",
+            "Markdown body as the canonical, human-readable task record",
+            "Keep the `Overview` and `Work checklist` current",
+            "Keep `progress.completed` and `progress.total`",
+            "Synchronize YAML with the Markdown",
+            "Start work items from `.ai/templates/work-item.md`",
             "## 3. Work Management",
             "## 4. Logs",
             "## 5. Wiki",
@@ -143,6 +148,7 @@ class InstallerTests(unittest.TestCase):
             analyses = tree.split("├── analyses/", 1)[1].split("├── decisions/", 1)[0]
             decisions = tree.split("├── decisions/", 1)[1].split("├── forms/", 1)[0]
             skills = tree.split("├── skills/", 1)[1].split("└── templates/", 1)[0]
+            templates = tree.split("└── templates/", 1)[1]
 
             with self.subTest(path=path, section="analyses"):
                 for line in (
@@ -172,6 +178,37 @@ class InstallerTests(unittest.TestCase):
                     "│       └── ...",
                 ):
                     self.assertIn(line, skills)
+            with self.subTest(path=path, section="templates"):
+                self.assertIn("    └── work-item.md", templates)
+
+    def test_work_item_template_is_markdown_first_and_machine_summary_is_compact(self):
+        path = REPOSITORY / ".ai" / "templates" / "project" / ".ai" / "templates" / "work-item.md"
+        text = path.read_text(encoding="utf-8")
+        source_link = REPOSITORY / ".ai" / "templates" / "work-item.md"
+        self.assertTrue(source_link.is_symlink())
+        self.assertEqual(source_link.resolve(), path.resolve())
+
+        for section in (
+            "# <Outcome-oriented title>",
+            "## Overview",
+            "## Work checklist",
+            "## Open questions and blockers",
+            "## Findings and investigations",
+            "## Ideas and alternatives",
+            "## Decisions",
+            "## Scope and constraints",
+            "## Implementation map",
+            "## Acceptance criteria",
+            "## Validation evidence",
+            "## Activity log",
+            "## Related resources",
+        ):
+            with self.subTest(section=section):
+                self.assertIn(section, text)
+        self.assertIn("status: active", text)
+        self.assertIn("summary: <brief current-state summary>", text)
+        self.assertIn("progress:\n  completed: 0\n  total: 0", text)
+        self.assertNotIn("acceptance_evidence:", text)
 
     def test_wiki_index_catalogs_current_pages(self):
         wiki = REPOSITORY / ".ai" / "wiki"
@@ -350,6 +387,9 @@ class InstallerTests(unittest.TestCase):
         self.assertTrue((root / ".ai" / "analyses").is_dir())
         self.assertTrue((root / ".ai" / "analyses" / "closed" / "done").is_dir())
         self.assertTrue((root / ".ai" / "analyses" / "closed" / "wontdo").is_dir())
+        work_item = root / ".ai" / "templates" / "work-item.md"
+        self.assertTrue(work_item.is_file())
+        self.assertIn("## Work checklist", work_item.read_text(encoding="utf-8"))
         self.assertFalse((root / ".ai" / "analyses" / "doing").exists())
         self.assertFalse((root / ".ai" / "analyses" / "done").exists())
         self.assertFalse((root / ".ai" / "analyses" / "wontdo").exists())
@@ -810,6 +850,7 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(copied.returncode, 0, copied.stderr)
         self.assertTrue((root / "AGENTS.md").is_file())
         self.assertTrue((root / ".ai" / "work" / "doing").is_dir())
+        self.assertTrue((root / ".ai" / "templates" / "work-item.md").is_file())
         self.assertFalse((root / ".ai" / "global-manifest.json").exists())
 
         other = self.project("copy-conflict")

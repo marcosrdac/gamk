@@ -181,7 +181,7 @@ The directories have distinct jobs:
 - `rules/` contains mandatory context-specific behavior;
 - `workflows/` stores repeatable procedures;
 - `skills/` stores specialized approaches as folders with required `SKILL.md` entrypoints and a catalog in `skills/INDEX.md`;
-- `templates/` contains reusable document structures.
+- `templates/` contains reusable document structures; new tasks should start from `.ai/templates/work-item.md`, whose Markdown body is the human-readable operational record and whose YAML frontmatter is a compact summary.
 
 This division prevents a chat transcript, a task queue, current knowledge, a permanent decision, and a one-off analysis from becoming one unsearchable pile.
 
@@ -322,7 +322,11 @@ gamk/
 │   │   └── closed/{done,wontdo}/    Completed or abandoned analysis folders
 │   ├── decisions/                   Architectural commitments (flat Markdown files)
 │   │   └── YYYYMMDD_HHMM_slug.md
-│   ├── templates/project/           Local consumer AGENTS.md template
+│   ├── templates/
+│   │   ├── work-item.md             Convenience link to the shared task template
+│   │   └── project/                 Local consumer template package
+│   │       ├── AGENTS.md            Shared consumer instruction source
+│   │       └── .ai/templates/work-item.md
 │   ├── rules/                       Mother-local mandatory rules and index
 │   ├── workflows/                  Mother-local procedures
 │   └── skills/                      Mother-local capability folders with SKILL.md
@@ -330,13 +334,13 @@ gamk/
 └── README.md                        This entrypoint
 ```
 
-`.ai/templates/project/AGENTS.md` is the canonical shared instruction source and remains local to GAMK. The root `AGENTS.md` is generated from that template plus `.ai/templates/mother-AGENTS.extensions.md`; it must not be edited by hand. Consumer projects receive the generated `AGENTS.md`, not this source template.
+`.ai/templates/project/AGENTS.md` is the canonical shared instruction source and remains local to GAMK. The root `AGENTS.md` is generated from that template plus `.ai/templates/mother-AGENTS.extensions.md`; it must not be edited by hand. Consumer projects receive the generated `AGENTS.md`, not this source template. The mother-local `.ai/templates/work-item.md` convenience link points to `.ai/templates/project/.ai/templates/work-item.md`, which is installed as the consumer's `.ai/templates/work-item.md`.
 
 ## How to maintain GAMK
 
 ### 1. Track work before acting
 
-Every substantive activity gets a task in `.ai/work/`. Keep the branch, worktree, objective, progress, next action, tests, and related decisions/logs resumable. Keep at most one active task per worktree.
+Every substantive activity gets a task in `.ai/work/`; start from `.ai/templates/work-item.md` when available. Keep the YAML summary synchronized with the Markdown dashboard, including branch, worktree, objective, current state, progress, next action, tests, and related decisions/logs. Keep at most one active task per worktree.
 
 ### 2. Work in an isolated worktree
 
