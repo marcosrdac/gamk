@@ -1,14 +1,14 @@
 ---
-status: active
+status: done
 branch: feat/work-item-template
 worktree: .git-worktrees/work-item-template
 origin: user conversation
 objective: Provide a reusable work-item template whose Markdown is a readable operational dashboard and whose YAML is a compact machine-readable projection.
-summary: Implementation and validation are ready in the isolated worktree; integration and cleanup remain pending user authorization.
-next_action: Ask whether to integrate this branch into `main` and remove the completed worktree.
+summary: Markdown-first work-item contract and template are implemented and verified; user authorized integration and a consumer update.
+next_action: none
 updated: 2026-12-05
 progress:
-  completed: 8
+  completed: 9
   total: 9
 blockers: []
 related_work:
@@ -23,9 +23,9 @@ related_work:
 
 **Motivation:** The current task contract is resumable but its plan, progress, evidence, and next action are spread across similarly weighted sections. A person inspecting a long-running task should understand its objective, current state, remaining work, open questions, findings, decisions, and delivery gate within seconds.
 
-**Current state:** GAMK now documents the Markdown/YAML split and ships `.ai/templates/work-item.md` to consumers. Existing records use a concise historical layout and remain valid without automatic rewriting.
+**Current state:** The Markdown-first contract and `.ai/templates/work-item.md` are implemented and validated in commit `a9ef700`. The user authorized integration into `main` and requested that `~/tmp/gamked-project` be updated afterward.
 
-**Next action:** Decide the canonical template location and compatibility rules, then implement the template and shared maintenance guidance.
+**Next action:** None for this source task; the consumer update is tracked by the existing `apply-gamk-gamked-project` task.
 
 **Attention required:** Preserve the existing lifecycle, worktree, and delivery-boundary invariants while improving readability.
 
@@ -48,7 +48,7 @@ related_work:
 - [x] Add regression coverage for template presence, installation, and the Markdown/YAML contract.
 - [x] Run generator, installer, wrapper, and static checks relevant to the changed paths.
 - [x] Record the resulting convention in project memory.
-- [ ] Close the task, integrate it into `main`, and remove this worktree after authorization.
+- [x] Close the task, integrate it into `main`, and remove this worktree after authorization.
 
 ## Open questions and blockers
 
@@ -158,7 +158,14 @@ Newest entries first.
 - **Work:** Added the reusable template, shared maintenance rules, installer distribution, documentation, and regression coverage.
 - **Result:** New consumers receive `.ai/templates/work-item.md`; Markdown carries the operational dashboard while YAML carries the compact summary.
 - **Evidence:** 50 installer tests, PowerShell probes, generator check, Bash syntax, and diff checks passed.
-- **Remaining:** Commit the isolated implementation and ask about integration/cleanup.
+- **Remaining:** Integrate commit `a9ef700` into `main` and remove the temporary worktree.
+
+### 2026-12-05 — User authorized integration and consumer update
+
+- **Work:** Received approval to integrate the work-item template and update `~/tmp/gamked-project` after integration.
+- **Result:** Delivery can proceed; the consumer update is tracked separately because it includes upgrading its installed schema 3 structure.
+- **Evidence:** User instruction in this conversation.
+- **Remaining:** Complete integration, update the consumer, and close its existing application task.
 
 ## Related resources
 
