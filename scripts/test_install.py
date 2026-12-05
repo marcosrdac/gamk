@@ -92,6 +92,8 @@ class InstallerTests(unittest.TestCase):
             "Each analysis is a directory named `YYYYMMDD_HHMM_<slug>/`",
             "Active or paused analyses live directly under `analyses/`",
             "move as whole directories to `closed/done/` or `closed/wontdo/`",
+            "`decisions/` is intentionally flat",
+            "every decision is one Markdown file directly under this directory",
             "## 3. Work Management",
             "## 4. Logs",
             "## 5. Wiki",
@@ -150,8 +152,10 @@ class InstallerTests(unittest.TestCase):
                 self.assertNotIn("│   ├── done/", analyses)
                 self.assertNotIn("│   ├── wontdo/", analyses)
             with self.subTest(path=path, section="decisions"):
+                self.assertIn("│   └── YYYYMMDD_HHMM_slug.md", decisions)
                 self.assertNotIn("doing/", decisions)
                 self.assertNotIn("closed/", decisions)
+                self.assertNotIn("│   ├──", decisions)
 
     def test_wiki_index_catalogs_current_pages(self):
         wiki = REPOSITORY / ".ai" / "wiki"

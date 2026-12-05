@@ -18,7 +18,7 @@ Change the canonical analysis structure so active analyses are visible directly 
 3. Update installers, wrappers, schema, tests, README, wiki, and migration guidance where the live contract requires it.
 4. Move existing source analyses as complete folders, preserving contents and correcting links.
 5. Validate direct active visibility, closed destinations, stale live references, generator parity, and test behavior.
-6. Record the decision, implementation log, and delivery handoff; integrate and clean the worktree after explicit authorization.
+6. Record the analysis-layout decision, the flat-decisions clarification, implementation logs, and delivery handoff; integrate and clean the worktree after explicit authorization.
 
 ## Progress
 
@@ -27,6 +27,7 @@ Change the canonical analysis structure so active analyses are visible directly 
 - Read the applicable mother rules, parity skill, structural guidance, and instruction-generation workflow.
 - Updated the shared analysis contract, generated root instructions, installer paths, Bash/PowerShell wrappers, schema/provenance, README, wiki, migration prompt, tests, and current references.
 - Moved both existing analysis folders intact to `.ai/analyses/closed/done/` and corrected their relative links; no active analyses existed to move to the root.
+- Audited the decision contract and confirmed that its existing files are flat; added explicit documentation and regression coverage prohibiting nested decision directories.
 
 ## Relevant history and decisions
 
@@ -41,7 +42,7 @@ Ask the user whether to integrate this verified branch into `main` and remove th
 ## Verification
 
 - `nix shell nixpkgs#python3 --command python3 scripts/generate_mother_agents.py --check`: passed.
-- `nix shell nixpkgs#python3 --command python3 scripts/test_install.py`: 48 tests passed.
+- `nix shell nixpkgs#python3 --command python3 scripts/test_install.py`: 48 tests passed after the decisions-flat clarification.
 - `nix shell nixpkgs#python3 --command python3 scripts/test_finish_worktree.py`: 4 tests passed.
 - `nix shell nixpkgs#python3 --command python3 scripts/test_powershell_wrappers.py`: all NixOS/PowerShell probes passed.
 - `bash -n scripts/install.sh scripts/copy-install.sh`: passed.

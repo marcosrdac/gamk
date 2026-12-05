@@ -79,6 +79,7 @@ A verified implementation in an isolated branch/worktree is an intermediate stat
 │       └── wontdo/
 │           └── YYYYMMDD_HHMM_slug/
 ├── decisions/        # Significant decisions and rationale
+│   └── YYYYMMDD_HHMM_slug.md
 ├── forms/            # Structured asynchronous user decisions
 │   ├── creating/
 │   ├── pending/
@@ -222,6 +223,8 @@ Analyses are designed for repeated consultation, including directly by the user.
 ## 7. Decisions
 
 `decisions/<YYYYMMDD>_<HHMM>_<slug>.md`
+
+`decisions/` is intentionally flat: every decision is one Markdown file directly under this directory. Do not create lifecycle, status, topic, or nested subdirectories such as `closed/done/`. If a decision is superseded, keep both files in this same directory and mark the relationship in their content; lifecycle folders belong to `work/` and `analyses/`, not `decisions/`.
 
 Record significant decisions arising from conversations, analyses, forms, or implementation.
 

@@ -175,7 +175,7 @@ The directories have distinct jobs:
 - `logs/` is the chronological project journal;
 - `wiki/` is the current, consolidated project knowledge; `wiki/INDEX.md` catalogs and routes its pages;
 - `analyses/` stores substantial research with evidence and conclusions; active analysis folders are direct children, while completed or abandoned folders live under `closed/done/` or `closed/wontdo/`;
-- `decisions/` stores durable commitments and trade-offs;
+- `decisions/` stores durable commitments and trade-offs as flat Markdown files directly in that directory; superseded decisions remain side by side and are marked in their content;
 - `forms/` stores structured, asynchronous user decisions;
 - `global/` is optional shared context, either a directory or local symlink;
 - `rules/` contains mandatory context-specific behavior;
@@ -320,7 +320,8 @@ gamk/
 │   ├── analyses/                    Active analysis folders and closed archive
 │   │   ├── YYYYMMDD_HHMM_slug/      Active analysis with required README.md
 │   │   └── closed/{done,wontdo}/    Completed or abandoned analysis folders
-│   ├── decisions/                   Architectural commitments
+│   ├── decisions/                   Architectural commitments (flat Markdown files)
+│   │   └── YYYYMMDD_HHMM_slug.md
 │   ├── templates/project/           Local consumer AGENTS.md template
 │   ├── rules/                       Mother-local mandatory rules and index
 │   ├── workflows/                  Mother-local procedures
