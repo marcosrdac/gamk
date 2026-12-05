@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: feat/analyses-root-layout
 worktree: .git-worktrees/analyses-root-layout
 origin: user conversation
@@ -29,6 +29,7 @@ Change the canonical analysis structure so active analyses are visible directly 
 - Moved both existing analysis folders intact to `.ai/analyses/closed/done/` and corrected their relative links; no active analyses existed to move to the root.
 - Audited the decision contract and confirmed that its existing files are flat; added explicit documentation and regression coverage prohibiting nested decision directories.
 - Audited the skills contract, moved the three mother-local skills into folders with `SKILL.md`, updated `skills/INDEX.md` and references, and raised the structural schema to 5 with explicit migration guidance.
+- Verified the generated instructions, installer guidance, source skill catalog, Bash/PowerShell wrappers, and full validation suite; commit `661ad6d` contains the isolated implementation.
 
 ## Relevant history and decisions
 
@@ -38,7 +39,7 @@ Change the canonical analysis structure so active analyses are visible directly 
 
 ## Next action
 
-Ask the user whether to integrate this verified branch into `main` and remove the completed worktree; keep the task active until that delivery boundary is chosen.
+Integrate commit `661ad6d` into `main`, rerun post-integration validation, then remove this merged worktree and branch without touching the unrelated active worktree.
 
 ## Verification
 
