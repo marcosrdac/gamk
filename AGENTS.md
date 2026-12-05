@@ -58,6 +58,7 @@ Never remove the current worktree, a dirty worktree, or an unmerged branch. Neve
 │       └── wontdo/
 ├── logs/             # Chronological project journal
 ├── wiki/             # Living project knowledge base
+│   └── INDEX.md      # Wiki page catalog and navigation entrypoint
 ├── analyses/         # Research, evidence, analysis
 │   ├── doing/
 │   ├── done/
@@ -150,13 +151,16 @@ Each log should explain **what happened, why it matters, and what comes next**, 
 
 ## 5. Wiki
 
-`wiki/<slug>.md`
+`wiki/INDEX.md` is the required navigation entrypoint whenever the wiki contains pages. Each page is a `wiki/<slug>.md` Markdown file listed in that index.
 
 **`wiki/` is the living knowledge base and authoritative documentation of the repository.** It must enable agents and humans to understand the project without reconstructing its history.
 
+- Read `wiki/INDEX.md` before navigating the wiki, then open the pages relevant to the task.
+- Keep `wiki/INDEX.md` complete and concise: list every wiki page once with a relative link and a brief description of its scope.
 - Proactively search and consult existing wiki pages before making assumptions or implementing consequential changes.
 - Document architecture, behavior, concepts, interfaces, conventions, rationale, and established knowledge.
 - Create or update wiki pages when requested or when work materially changes documented understanding.
+- When a page is created, renamed, moved, removed, or its title or scope changes, update `wiki/INDEX.md` in the same change. For a routine wording correction that does not change the catalog entry, recheck the index and leave it unchanged if its entry remains accurate.
 - Keep pages coherent, navigable, and current; link implementation, decisions, and analyses.
 - Investigate and correct outdated, contradictory, or unclear documentation.
 - Prefer consolidated knowledge over chronological narration; history belongs in `logs/` and `decisions/`.

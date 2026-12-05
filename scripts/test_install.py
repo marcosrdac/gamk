@@ -85,6 +85,8 @@ class InstallerTests(unittest.TestCase):
             "**Discovery:** Treat `.ai/` as the repository's persistent memory.",
             "Every analysis, form creation, documentation change, or other substantive activity must be tracked by a work task.",
             "**Project instructions:** At startup, discover applicable project rules in `.ai/rules/`",
+            "`wiki/INDEX.md` is the required navigation entrypoint whenever the wiki contains pages.",
+            "update `wiki/INDEX.md` in the same change",
             "## 3. Work Management",
             "## 4. Logs",
             "## 5. Wiki",
@@ -122,6 +124,17 @@ class InstallerTests(unittest.TestCase):
             with self.subTest(path=path, section="decisions"):
                 self.assertNotIn("doing/", decisions)
                 self.assertNotIn("closed/", decisions)
+
+    def test_wiki_index_catalogs_current_pages(self):
+        wiki = REPOSITORY / ".ai" / "wiki"
+        index = (wiki / "INDEX.md").read_text(encoding="utf-8")
+        pages = sorted(path.name for path in wiki.glob("*.md") if path.name != "INDEX.md")
+
+        self.assertIn("# Wiki index", index)
+        self.assertTrue(pages)
+        for page in pages:
+            with self.subTest(page=page):
+                self.assertIn(f"]({page})", index)
 
     def test_mother_extension_names_local_rules_and_workflow(self):
         text = (REPOSITORY / ".ai/templates/mother-AGENTS.extensions.md").read_text(encoding="utf-8")

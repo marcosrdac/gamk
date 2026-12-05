@@ -173,7 +173,7 @@ The directories have distinct jobs:
 
 - `work/` is the execution queue: active, next, backlog, blocked, done, and abandoned work;
 - `logs/` is the chronological project journal;
-- `wiki/` is the current, consolidated project knowledge;
+- `wiki/` is the current, consolidated project knowledge; `wiki/INDEX.md` catalogs and routes its pages;
 - `analyses/` stores substantial research with evidence and conclusions;
 - `decisions/` stores durable commitments and trade-offs;
 - `forms/` stores structured, asynchronous user decisions;
@@ -316,6 +316,7 @@ gamk/
 │   ├── work/                        This repository's task state
 │   ├── logs/                        Project journal
 │   ├── wiki/                        Current architecture/operations knowledge
+│   │   └── INDEX.md                 Wiki page catalog and navigation entrypoint
 │   ├── decisions/                   Architectural commitments
 │   ├── templates/project/           Local consumer AGENTS.md template
 │   ├── rules/                       Mother-local mandatory rules and index
@@ -395,6 +396,7 @@ Native Windows validation is still required for NTFS symlink permissions, `cmd.e
 
 - [`global/INDEX.md`](global/INDEX.md) — optional reusable personal agent context;
 - [`.ai/rules/INDEX.md`](.ai/rules/INDEX.md) — GAMK-only maintenance rules;
+- [`.ai/wiki/INDEX.md`](.ai/wiki/INDEX.md) — wiki page catalog and navigation entrypoint;
 - [`gamk.md`](.ai/wiki/gamk.md) — architecture and operations;
 - [`20261102_2200_update-agent-instructions.md`](.ai/workflows/20261102_2200_update-agent-instructions.md) — generated instruction workflow;
 - [`20261102_2321_finish-completed-worktree.md`](.ai/workflows/20261102_2321_finish-completed-worktree.md) — completed-worktree lifecycle;
