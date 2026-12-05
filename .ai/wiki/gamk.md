@@ -8,7 +8,7 @@ This repository is GAMK — Git Agent Memory Kit. It preserves a reusable `.ai/`
 
 `.ai/global-manifest.json` records the `gamk-consumer` format, installation mode, schema version, source URL (with URL credentials stripped), and full source base commit. It must not contain machine-specific absolute paths. A missing source origin is represented as `null`. Local mode intentionally has no personal `.ai/global` link. The installer still reads the legacy `git-ai-global-consumer` identifier for compatibility.
 
-Schema 4 keeps active analysis folders directly under `.ai/analyses/` and stores completed or abandoned folders under `.ai/analyses/closed/done/` or `.ai/analyses/closed/wontdo/`. Each analysis is a complete folder with a required `README.md`; supporting material stays inside it. New installations create the closed destinations. Existing consumer projects with schema 2 or 3 are not rewritten automatically; an agent-led migration must preserve each existing analysis folder, move it to the matching schema 4 destination, and update provenance only after migration is complete.
+Schema 5 keeps active analysis folders directly under `.ai/analyses/`, stores completed or abandoned folders under `.ai/analyses/closed/done/` or `.ai/analyses/closed/wontdo/`, and represents project-local skills as folders with required `SKILL.md` entrypoints cataloged by `.ai/skills/INDEX.md`. Each analysis is a complete folder with a required `README.md`; supporting material stays inside the relevant folder. New installations create the closed analysis destinations. Existing consumer projects with schema 2, 3, or 4 are not rewritten automatically; an agent-led migration must preserve each existing analysis and skill folder and update provenance only after migration is complete.
 
 Decisions use a separate flat structure: each `.ai/decisions/<YYYYMMDD>_<HHMM>_<slug>.md` file sits directly under `decisions/`. Do not introduce `closed/`, status, topic, or other nested directories there; superseded decisions remain in place and document their relationship to newer decisions.
 
@@ -34,7 +34,7 @@ The mother repository provides `.ai/workflows/20261102_2321_finish-completed-wor
 
 Existing project instructions and `.ai/` trees are never overwritten. `plan` provides a prompt for the target repository's own agent to inspect local context, explain changes and tradeoffs, preserve legacy content, and integrate an existing `AGENTS.md` responsibly. After the user approves and migration work completes, rerun install and pass preflight again.
 
-For future schema upgrades, `.ai/skills/20261102_2005_structural-upgrade.md` requires comparing source diffs, recorded provenance, and actual target state, then asking approval for every structural change. No automatic upgrade is allowed.
+For future schema upgrades, `.ai/skills/20261102_2005_structural-upgrade/SKILL.md` requires comparing source diffs, recorded provenance, and actual target state, then asking approval for every structural change. No automatic upgrade is allowed.
 
 ## Known platform status
 

@@ -88,6 +88,10 @@ A verified implementation in an isolated branch/worktree is an intermediate stat
 ├── rules/            # Mandatory context-specific instructions
 ├── workflows/        # Repeatable operational procedures
 ├── skills/           # Specialized agent capabilities
+│   ├── INDEX.md      # Skills catalog (not a skill)
+│   └── YYYYMMDD_HHMM_slug/
+│       ├── SKILL.md  # Required entrypoint
+│       └── ...
 └── templates/        # Document and artifact templates
 ```
 
@@ -313,13 +317,16 @@ Workflows document established, repeatable procedures: development setup, deploy
 
 ## 11. Skills
 
-`skills/<YYYYMMDD>_<HHMM>_<slug>.md`
+When project-local skills exist, `skills/` is a container of skill directories, `skills/INDEX.md` is their catalog, and each skill is a `skills/<YYYYMMDD>_<HHMM>_<slug>/` directory containing `SKILL.md`.
 
 Skills describe specialized agent capabilities, approaches, and reusable problem-solving methods. They may reference workflows, templates, rules, and other resources.
 
+- Read `skills/INDEX.md` before selecting a project-local skill, then read the relevant directory's `SKILL.md` completely.
+- `skills/` is not a flat collection of skill files: each skill is a directory, never a loose Markdown file directly under `skills/`; `INDEX.md` is the catalog exception and is not itself a skill.
+- `SKILL.md` is required at the root of every skill directory. Keep optional references, scripts, assets, and other supporting material inside that skill's directory.
 - Consult available skills when they could improve the work.
 - Unlike rules, skills are optional unless explicitly required by an applicable instruction.
-- Maintain a discoverable index in `.ai/` documentation whenever project-local skills are created, renamed, or removed; global skills remain indexed by `.ai/global/INDEX.md` or relevant global documentation.
+- Update `skills/INDEX.md` in the same change whenever a project-local skill directory is created, renamed, moved, or removed, or when its scope changes. Global skills remain indexed by `.ai/global/INDEX.md` or relevant global documentation.
 
 **Skills index:**
 

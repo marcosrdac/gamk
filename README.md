@@ -180,7 +180,7 @@ The directories have distinct jobs:
 - `global/` is optional shared context, either a directory or local symlink;
 - `rules/` contains mandatory context-specific behavior;
 - `workflows/` stores repeatable procedures;
-- `skills/` stores specialized approaches;
+- `skills/` stores specialized approaches as folders with required `SKILL.md` entrypoints and a catalog in `skills/INDEX.md`;
 - `templates/` contains reusable document structures.
 
 This division prevents a chat transcript, a task queue, current knowledge, a permanent decision, and a one-off analysis from becoming one unsearchable pile.
@@ -244,7 +244,7 @@ The source manifest at `global/manifest.json` identifies the GAMK source and str
 ```json
 {
   "format": "gamk-source",
-  "schema_version": 4,
+  "schema_version": 5,
   "repository_name": "gamk"
 }
 ```
@@ -254,7 +254,7 @@ A full or local consumer receives `.ai/global-manifest.json`:
 ```json
 {
   "format": "gamk-consumer",
-  "schema_version": 4,
+  "schema_version": 5,
   "source_url": null,
   "base_commit": "<full Git commit>",
   "installation_mode": "full"
@@ -263,7 +263,7 @@ A full or local consumer receives `.ai/global-manifest.json`:
 
 The consumer manifest records a credential-free source URL when available, the full source commit used for installation, the structural schema, and the installation mode. It never records the machine-specific absolute path stored in `.ai/global`.
 
-Schema 4 keeps active analysis folders directly under `.ai/analyses/` and moves completed or abandoned folders to `.ai/analyses/closed/done/` or `.ai/analyses/closed/wontdo/`. Every analysis is a folder with a required `README.md`; supporting material stays inside that folder. Existing consumer projects with schema 2 or 3 are not migrated or rewritten automatically. An agent-led, user-approved migration must preserve each analysis folder, move active folders to the root and closed folders to their matching `closed/` destination, then update provenance only after the migration is complete.
+Schema 5 keeps active analysis folders directly under `.ai/analyses/`, moves completed or abandoned folders to `.ai/analyses/closed/done/` or `.ai/analyses/closed/wontdo/`, and represents project-local skills as `skills/<slug>/SKILL.md` folders cataloged by `skills/INDEX.md`. Every analysis is a folder with a required `README.md`; every skill is a folder with a required `SKILL.md`; supporting material stays inside the relevant folder. Existing consumer projects with schemas 2, 3, or 4 are not migrated or rewritten automatically. An agent-led, user-approved migration must preserve each analysis and skill folder, adapt the legacy paths, then update provenance only after the migration is complete.
 
 GAMK still reads the previous `git-ai-global-source`, `git-ai-global-consumer`, and `git-ai-global` identifiers so existing installations are not made unreadable by the public rename. New installations write GAMK identifiers.
 
@@ -325,7 +325,7 @@ gamk/
 │   ├── templates/project/           Local consumer AGENTS.md template
 │   ├── rules/                       Mother-local mandatory rules and index
 │   ├── workflows/                  Mother-local procedures
-│   └── skills/                      Mother-local capabilities
+│   └── skills/                      Mother-local capability folders with SKILL.md
 ├── AGENTS.md                        Generated mother instructions
 └── README.md                        This entrypoint
 ```
@@ -406,9 +406,9 @@ Native Windows validation is still required for NTFS symlink permissions, `cmd.e
 - [`gamk.md`](.ai/wiki/gamk.md) — architecture and operations;
 - [`20261102_2200_update-agent-instructions.md`](.ai/workflows/20261102_2200_update-agent-instructions.md) — generated instruction workflow;
 - [`20261102_2321_finish-completed-worktree.md`](.ai/workflows/20261102_2321_finish-completed-worktree.md) — completed-worktree lifecycle;
-- [`20261102_2005_agents-parity.md`](.ai/skills/20261102_2005_agents-parity.md) — shared/mother instruction parity;
-- [`20261102_2005_structural-upgrade.md`](.ai/skills/20261102_2005_structural-upgrade.md) — deliberate consumer upgrades;
-- [`20261102_2239_powershell-wrapper-validation.md`](.ai/skills/20261102_2239_powershell-wrapper-validation.md) — NixOS PowerShell validation.
+- [`20261102_2005_agents-parity/SKILL.md`](.ai/skills/20261102_2005_agents-parity/SKILL.md) — shared/mother instruction parity;
+- [`20261102_2005_structural-upgrade/SKILL.md`](.ai/skills/20261102_2005_structural-upgrade/SKILL.md) — deliberate consumer upgrades;
+- [`20261102_2239_powershell-wrapper-validation/SKILL.md`](.ai/skills/20261102_2239_powershell-wrapper-validation/SKILL.md) — NixOS PowerShell validation.
 
 ## In short
 

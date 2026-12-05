@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Sequence
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 PROJECT_NAME = "GAMK"
 PROJECT_SLUG = "gamk"
 SOURCE_MANIFEST_FORMAT = "gamk-source"
@@ -24,6 +24,8 @@ MANIFEST = Path(".ai/global-manifest.json")
 PROJECT_DIRECTORIES = (
     "decisions", "forms/creating", "forms/pending", "forms/answered",
     "analyses/closed/done", "analyses/closed/wontdo",
+    # The installer creates the skills container; project-owned skill packages
+    # are intentionally not generated from mother-local skills.
     "logs", "rules", "skills", "templates", "wiki", "work/doing", "work/next",
     "work/pool/backlog", "work/pool/blocked", "work/pool/ideas",
     "work/closed/done", "work/closed/wontdo", "workflows",
@@ -339,6 +341,12 @@ Analysis-layout migration:
 - For schema 2, move each folder from `analyses/doing/` to `analyses/`, preserving any existing `analyses/closed/` folders.
 - For schema 3, move active folders from `analyses/doing/` to `analyses/`, completed folders from `analyses/done/` to `analyses/closed/done/`, and abandoned folders from `analyses/wontdo/` to `analyses/closed/wontdo/`.
 - Preserve each analysis directory, its `README.md`, and supporting material; update provenance only after the approved migration is complete.
+
+Skills-layout migration:
+- Treat `skills/` as a container of skill directories, not as a flat collection of Markdown files.
+- For schema 4, preserve `skills/INDEX.md`, then move each loose project-local skill Markdown file into a same-named directory with the file renamed to `SKILL.md`; keep any supporting material inside that skill directory.
+- Every migrated or newly created skill directory must contain `SKILL.md` at its root; keep references, scripts, assets, and other supporting material inside that directory, and keep `skills/INDEX.md` synchronized.
+- Do not rewrite existing skills or provenance automatically; update the consumer schema only after the approved migration is complete.
 
 Preserve project instructions, current behavior, and legacy material. Integrate an existing root AGENTS.md responsibly; do not replace it wholesale. Explain structural changes and tradeoffs, identify legacy content requiring reconstruction, and ask the user before consequential or uncertain edits. Do not delete residual files merely to match the template.
 

@@ -18,7 +18,7 @@ Change the canonical analysis structure so active analyses are visible directly 
 3. Update installers, wrappers, schema, tests, README, wiki, and migration guidance where the live contract requires it.
 4. Move existing source analyses as complete folders, preserving contents and correcting links.
 5. Validate direct active visibility, closed destinations, stale live references, generator parity, and test behavior.
-6. Record the analysis-layout decision, the flat-decisions clarification, implementation logs, and delivery handoff; integrate and clean the worktree after explicit authorization.
+6. Record the analysis-layout decision, flat-decisions clarification, skills-packaging decision, implementation logs, and delivery handoff; integrate and clean the worktree after explicit authorization.
 
 ## Progress
 
@@ -28,10 +28,11 @@ Change the canonical analysis structure so active analyses are visible directly 
 - Updated the shared analysis contract, generated root instructions, installer paths, Bash/PowerShell wrappers, schema/provenance, README, wiki, migration prompt, tests, and current references.
 - Moved both existing analysis folders intact to `.ai/analyses/closed/done/` and corrected their relative links; no active analyses existed to move to the root.
 - Audited the decision contract and confirmed that its existing files are flat; added explicit documentation and regression coverage prohibiting nested decision directories.
+- Audited the skills contract, moved the three mother-local skills into folders with `SKILL.md`, updated `skills/INDEX.md` and references, and raised the structural schema to 5 with explicit migration guidance.
 
 ## Relevant history and decisions
 
-- The pre-change source used schema 3 and flat `analyses/doing`, `analyses/done`, and `analyses/wontdo` paths; this task introduces schema 4.
+- The pre-change source used schema 3 and flat analysis paths; the analysis migration introduced schema 4 and the skills packaging change introduces schema 5.
 - The user supplied the desired root-active plus `closed/{done,wontdo}` layout and requested preservation of analysis folders.
 - An unrelated active worktree `.git-worktrees/apply-gamk-gamked-project` must remain untouched.
 
@@ -42,18 +43,21 @@ Ask the user whether to integrate this verified branch into `main` and remove th
 ## Verification
 
 - `nix shell nixpkgs#python3 --command python3 scripts/generate_mother_agents.py --check`: passed.
-- `nix shell nixpkgs#python3 --command python3 scripts/test_install.py`: 48 tests passed after the decisions-flat clarification.
+- `nix shell nixpkgs#python3 --command python3 scripts/test_install.py`: 49 tests passed after the decisions-flat and skills-folder clarifications.
 - `nix shell nixpkgs#python3 --command python3 scripts/test_finish_worktree.py`: 4 tests passed.
 - `nix shell nixpkgs#python3 --command python3 scripts/test_powershell_wrappers.py`: all NixOS/PowerShell probes passed.
 - `bash -n scripts/install.sh scripts/copy-install.sh`: passed.
 - `git diff --check`: passed.
 - Relative links from moved analysis READMEs resolve; no live installer/template/schema references to the old lifecycle paths remain.
+- Every mother-local skill is a directory with `SKILL.md`; no loose skill Markdown files remain directly under `.ai/skills/`.
+- The Python installer and Bash/PowerShell copy wrappers document and preserve `skills/` as a container; they do not generate mother-local skills in consumer projects.
 
 ## Completion criteria
 
 - Active analyses are represented as direct child folders of `.ai/analyses/`.
 - Closed and abandoned analyses are complete folders under `.ai/analyses/closed/done/` or `.ai/analyses/closed/wontdo/`.
 - Every analysis folder has a required `README.md`; no analysis is a loose Markdown file.
+- `skills/` is a container of skill directories; every skill has a required `SKILL.md`, and `skills/INDEX.md` is synchronized as its catalog.
 - Installers, schema/provenance, templates, documentation, tests, and migration guidance agree with the new layout.
 - Existing analysis contents are preserved and moved as whole folders.
 - Validation passes, the task is delivered through the approved integration route, and the completed worktree is removed without touching unrelated worktrees.

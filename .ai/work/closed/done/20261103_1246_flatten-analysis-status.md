@@ -31,7 +31,7 @@ Change the GAMK analysis area from `analyses/doing` plus `analyses/closed/{done,
 ## Relevant history and decisions
 
 - `.ai/decisions/20261103_1246_flatten-analysis-status.md` records the approved flat lifecycle.
-- `.ai/skills/20261102_2005_structural-upgrade.md` requires source diffs to be treated as evidence and existing consumer state to be preserved; the new schema advertises the change without rewriting consumers.
+- `.ai/skills/20261102_2005_structural-upgrade/SKILL.md` requires source diffs to be treated as evidence and existing consumer state to be preserved; the new schema advertises the change without rewriting consumers.
 - `.ai/templates/project/AGENTS.md` is canonical shared content; root `AGENTS.md` was regenerated, never hand-edited.
 
 ## Verification

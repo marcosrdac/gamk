@@ -21,7 +21,7 @@ Rename the project's public identity from `git-ai-global` to **GAMK — Git Agen
 
 ## Related instructions and artifacts
 
-- `.ai/skills/20261102_2005_agents-parity.md`
+- `.ai/skills/20261102_2005_agents-parity/SKILL.md`
 - `.ai/workflows/20261102_2200_update-agent-instructions.md`
 - `.ai/rules/20261102_2005_agents-parity.md`
 - `.ai/rules/20261102_2005_structural-upgrade.md`

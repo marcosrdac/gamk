@@ -69,6 +69,10 @@ class InstallerTests(unittest.TestCase):
         self.assertIn(str(REPOSITORY / ".ai" / "templates" / "project" / "AGENTS.md"), result.stdout)
         self.assertIn("Analysis-layout migration:", result.stdout)
         self.assertIn("Preserve each analysis directory", result.stdout)
+        self.assertIn("Skills-layout migration:", result.stdout)
+        self.assertIn("Treat `skills/` as a container of skill directories", result.stdout)
+        self.assertIn("move each loose project-local skill Markdown file", result.stdout)
+        self.assertIn("Every migrated or newly created skill directory must contain `SKILL.md`", result.stdout)
 
     def test_root_and_consumer_agents_are_aligned(self):
         root = (REPOSITORY / "AGENTS.md").read_text(encoding="utf-8")
@@ -94,6 +98,9 @@ class InstallerTests(unittest.TestCase):
             "move as whole directories to `closed/done/` or `closed/wontdo/`",
             "`decisions/` is intentionally flat",
             "every decision is one Markdown file directly under this directory",
+            "`skills/` is a container of skill directories",
+            "`skills/` is not a flat collection of skill files",
+            "each skill is a directory, never a loose Markdown file directly under `skills/`",
             "## 3. Work Management",
             "## 4. Logs",
             "## 5. Wiki",
@@ -135,6 +142,7 @@ class InstallerTests(unittest.TestCase):
             tree = text.split("```text\n.ai/\n", 1)[1].split("```", 1)[0]
             analyses = tree.split("├── analyses/", 1)[1].split("├── decisions/", 1)[0]
             decisions = tree.split("├── decisions/", 1)[1].split("├── forms/", 1)[0]
+            skills = tree.split("├── skills/", 1)[1].split("└── templates/", 1)[0]
 
             with self.subTest(path=path, section="analyses"):
                 for line in (
@@ -156,6 +164,14 @@ class InstallerTests(unittest.TestCase):
                 self.assertNotIn("doing/", decisions)
                 self.assertNotIn("closed/", decisions)
                 self.assertNotIn("│   ├──", decisions)
+            with self.subTest(path=path, section="skills"):
+                for line in (
+                    "│   ├── INDEX.md",
+                    "│   └── YYYYMMDD_HHMM_slug/",
+                    "│       ├── SKILL.md",
+                    "│       └── ...",
+                ):
+                    self.assertIn(line, skills)
 
     def test_wiki_index_catalogs_current_pages(self):
         wiki = REPOSITORY / ".ai" / "wiki"
@@ -355,7 +371,7 @@ class InstallerTests(unittest.TestCase):
         self.assertIn("ignore `.ai/global`", result.stdout)
 
     def test_analysis_structure_contract_has_root_active_and_closed_states(self):
-        self.assertEqual(install.SCHEMA_VERSION, 4)
+        self.assertEqual(install.SCHEMA_VERSION, 5)
         self.assertIn("analyses/closed/done", install.PROJECT_DIRECTORIES)
         self.assertIn("analyses/closed/wontdo", install.PROJECT_DIRECTORIES)
         self.assertNotIn("analyses/doing", install.PROJECT_DIRECTORIES)
@@ -396,6 +412,19 @@ class InstallerTests(unittest.TestCase):
                 with self.subTest(closed_analysis=child, state=state):
                     self.assertTrue(child.is_dir())
                     self.assertTrue((child / "README.md").is_file())
+
+    def test_source_skills_are_directories_with_skill_entrypoints(self):
+        skills_root = REPOSITORY / ".ai" / "skills"
+        index = skills_root / "INDEX.md"
+        self.assertTrue(index.is_file())
+        index_text = index.read_text(encoding="utf-8")
+        for child in skills_root.iterdir():
+            if child.name == "INDEX.md":
+                continue
+            with self.subTest(skill=child):
+                self.assertTrue(child.is_dir())
+                self.assertTrue((child / "SKILL.md").is_file())
+                self.assertIn(f"]({child.name}/SKILL.md)", index_text)
 
     def test_status_reports_not_installed_without_writing(self):
         root = self.project()
