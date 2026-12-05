@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: feat/wiki-index-contract
 worktree: .git-worktrees/wiki-index-contract
 origin: user conversation
@@ -24,6 +24,7 @@ Make the shared `AGENTS.md` instructions explicit that a verified change in an i
 - Retained the existing wiki-index worktree so the prior correction and this instruction refinement can be delivered together.
 - Read the applicable mother rules, parity skill, and agent-instruction workflow.
 - Added the shared completion/delivery handoff contract, regenerated root `AGENTS.md`, and synchronized README, wiki, decision, log, and regression coverage.
+- User explicitly authorized integration into `main` and safe worktree cleanup.
 
 ## Verification
 
@@ -38,7 +39,7 @@ Make the shared `AGENTS.md` instructions explicit that a verified change in an i
 
 ## Next action
 
-Commit the verified instruction change on the isolated branch, then ask the user whether to continue with the project's integration/PR and worktree-cleanup route.
+From the clean `main` checkout, fast-forward the branch, run post-integration verification, then use the documented dry-run/apply worktree cleanup workflow.
 
 ## Completion criteria
 
