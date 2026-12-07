@@ -158,6 +158,9 @@ def main() -> int:
             raise AssertionError("copy install created an obsolete forms state directory")
         if not (copy_target / ".ai" / "templates" / "work-item.md").is_file():
             raise AssertionError("copy install did not copy work-item.md")
+        for template_name in ("wiki-index.md", "wiki-topic-index.md"):
+            if not (copy_target / ".ai" / "templates" / template_name).is_file():
+                raise AssertionError(f"copy install did not copy {template_name}")
         if (copy_target / ".ai" / "global-manifest.json").exists():
             raise AssertionError("copy install unexpectedly wrote provenance")
         assert_contains(copied, "Files copied")

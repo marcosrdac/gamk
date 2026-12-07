@@ -3,6 +3,7 @@
 import contextlib
 import io
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -73,6 +74,8 @@ class InstallerTests(unittest.TestCase):
         self.assertIn("Treat `skills/` as a container of skill directories", result.stdout)
         self.assertIn("move each loose project-local skill Markdown file", result.stdout)
         self.assertIn("Every migrated or newly created skill directory must contain `SKILL.md`", result.stdout)
+        self.assertIn("Wiki-index migration (schema 7 to 8):", result.stdout)
+        self.assertIn("Update consumer provenance to schema 8", result.stdout)
         self.assertIn("Work-and-forms layout migration (schemas 5 and earlier):", result.stdout)
         self.assertIn("Move each Markdown file from `work/doing/` to `work/`", result.stdout)
         self.assertIn("Creating and pending forms now live directly in `forms/`", result.stdout)
@@ -99,6 +102,11 @@ class InstallerTests(unittest.TestCase):
             "Every activity must be tracked in `.ai/work/`.",
             "**Project instructions:** At startup, discover applicable project rules in `.ai/rules/`",
             "Read `wiki/INDEX.md` before navigating",
+            "`wiki/INDEX.md` is required whenever the wiki contains pages",
+            "Wiki page filenames must be informative, specific, stable, lowercase `kebab-case` slugs",
+            "Keep essential cross-cutting pages directly in `wiki/INDEX.md`",
+            "Each content page must appear in exactly one index",
+            "Use `.ai/templates/wiki-index.md` and `.ai/templates/wiki-topic-index.md`",
             "update its owning index in the same change",
             "Each analysis is a directory named `YYYYMMDD_HHMM_<slug>/`",
             "Active or paused analyses live directly under `analyses/`",
@@ -204,7 +212,9 @@ class InstallerTests(unittest.TestCase):
                 ):
                     self.assertIn(line, skills)
             with self.subTest(path=path, section="templates"):
-                self.assertIn("    └── work-item.md", templates)
+                self.assertIn("    ├── work-item.md", templates)
+                self.assertIn("    ├── wiki-index.md", templates)
+                self.assertIn("    └── wiki-topic-index.md", templates)
 
     def test_work_item_template_is_markdown_first_and_machine_summary_is_compact(self):
         path = REPOSITORY / ".ai" / "templates" / "project" / ".ai" / "templates" / "work-item.md"
@@ -235,16 +245,45 @@ class InstallerTests(unittest.TestCase):
         self.assertIn("progress:\n  completed: 0\n  total: 0", text)
         self.assertNotIn("acceptance_evidence:", text)
 
-    def test_wiki_index_catalogs_current_pages(self):
+    def test_wiki_indexes_are_flat_complete_and_have_one_owner_per_page(self):
         wiki = REPOSITORY / ".ai" / "wiki"
-        index = (wiki / "INDEX.md").read_text(encoding="utf-8")
-        pages = sorted(path.name for path in wiki.glob("*.md") if path.name != "INDEX.md")
+        root_index = wiki / "INDEX.md"
+        topic_indexes = sorted(wiki.glob("INDEX_*.md"))
+        content_pages = sorted(
+            path for path in wiki.glob("*.md")
+            if path.name != "INDEX.md" and not path.name.startswith("INDEX_")
+        )
+        self.assertTrue(root_index.is_file())
+        self.assertTrue(content_pages)
+        self.assertTrue(topic_indexes)
 
-        self.assertIn("# Wiki index", index)
-        self.assertTrue(pages)
-        for page in pages:
-            with self.subTest(page=page):
-                self.assertIn(f"]({page})", index)
+        owners = {}
+        topic_links = {}
+        for index_path in (root_index, *topic_indexes):
+            index_text = index_path.read_text(encoding="utf-8")
+            for target in re.findall(r"\]\(([^)#]+\.md)\)", index_text):
+                target_path = Path(target)
+                with self.subTest(index=index_path.name, target=target):
+                    self.assertEqual(target_path.name, target, "wiki indexes link only to flat sibling files")
+                    self.assertTrue((wiki / target_path).is_file(), f"broken wiki index link: {target}")
+                if target.startswith("INDEX_"):
+                    self.assertEqual(index_path.name, "INDEX.md", "topic indexes link directly from the root")
+                    topic_links.setdefault(target, []).append(index_path.name)
+                else:
+                    owners.setdefault(target, []).append(index_path.name)
+
+        self.assertEqual(set(owners), {page.name for page in content_pages})
+        for core_page in ("gamk-source-and-consumer-model.md", "platform-support-and-validation.md"):
+            with self.subTest(core_page=core_page):
+                self.assertEqual(owners.get(core_page), ["INDEX.md"])
+        for page in content_pages:
+            with self.subTest(page=page.name):
+                self.assertRegex(page.name, r"^[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
+                self.assertEqual(len(owners.get(page.name, [])), 1)
+        for topic_index in topic_indexes:
+            with self.subTest(topic_index=topic_index.name):
+                self.assertRegex(topic_index.name, r"^INDEX_[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
+                self.assertEqual(topic_links.get(topic_index.name), ["INDEX.md"])
 
     def test_mother_extension_names_local_rules_and_skill(self):
         text = (REPOSITORY / ".ai/templates/mother-AGENTS.extensions.md").read_text(encoding="utf-8")
@@ -390,6 +429,9 @@ class InstallerTests(unittest.TestCase):
         work_item = root / ".ai" / "templates" / "work-item.md"
         self.assertTrue(work_item.is_file())
         self.assertIn("## Work checklist", work_item.read_text(encoding="utf-8"))
+        for template_name in ("wiki-index.md", "wiki-topic-index.md"):
+            with self.subTest(template=template_name):
+                self.assertTrue((root / ".ai" / "templates" / template_name).is_file())
         self.assertFalse((root / ".ai" / "analyses" / "doing").exists())
         self.assertFalse((root / ".ai" / "analyses" / "done").exists())
         self.assertFalse((root / ".ai" / "analyses" / "wontdo").exists())
@@ -411,8 +453,8 @@ class InstallerTests(unittest.TestCase):
         )
         self.assertIn("ignore `.ai/global`", result.stdout)
 
-    def test_schema_7_layout_has_root_work_forms_and_no_workflows(self):
-        self.assertEqual(install.SCHEMA_VERSION, 7)
+    def test_schema_8_layout_has_root_work_forms_wiki_templates_and_no_workflows(self):
+        self.assertEqual(install.SCHEMA_VERSION, 8)
         self.assertIn("work", install.PROJECT_DIRECTORIES)
         self.assertIn("forms", install.PROJECT_DIRECTORIES)
         self.assertIn("forms/answered", install.PROJECT_DIRECTORIES)
@@ -877,6 +919,8 @@ class InstallerTests(unittest.TestCase):
         self.assertFalse((root / ".ai" / "forms" / "creating").exists())
         self.assertFalse((root / ".ai" / "forms" / "pending").exists())
         self.assertTrue((root / ".ai" / "templates" / "work-item.md").is_file())
+        self.assertTrue((root / ".ai" / "templates" / "wiki-index.md").is_file())
+        self.assertTrue((root / ".ai" / "templates" / "wiki-topic-index.md").is_file())
         self.assertFalse((root / ".ai" / "global-manifest.json").exists())
 
         other = self.project("copy-conflict")

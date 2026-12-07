@@ -46,6 +46,8 @@ foreach ($relative in $directories) {
 Copy-Item -LiteralPath (Join-Path $SourceRoot '.ai/templates/project/AGENTS.md') -Destination (Join-Path $TargetRoot 'AGENTS.md')
 New-Item -ItemType Directory -Force -Path (Join-Path $TargetRoot '.ai/templates') | Out-Null
 Copy-Item -LiteralPath (Join-Path $SourceRoot '.ai/templates/project/.ai/templates/work-item.md') -Destination (Join-Path $TargetRoot '.ai/templates/work-item.md')
+Copy-Item -LiteralPath (Join-Path $SourceRoot '.ai/templates/project/.ai/templates/wiki-index.md') -Destination (Join-Path $TargetRoot '.ai/templates/wiki-index.md')
+Copy-Item -LiteralPath (Join-Path $SourceRoot '.ai/templates/project/.ai/templates/wiki-topic-index.md') -Destination (Join-Path $TargetRoot '.ai/templates/wiki-topic-index.md')
 Write-Output "Files copied into $TargetRoot"
 Write-Output 'This minimal installer did not configure a global link or write a provenance manifest.'
 Write-Output 'For global linking, provenance, broader conflict detection, or migration planning, use scripts/install.ps1.'

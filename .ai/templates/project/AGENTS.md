@@ -80,7 +80,7 @@ A verified implementation in an isolated branch/worktree is an intermediate stat
 ├── wiki/             # Flat living knowledge base
 │   ├── INDEX.md          # Global entrypoint
 │   ├── INDEX_<slug>.md   # Optional topic sub-index
-│   └── <slug>.md         # Wiki page
+│   └── <descriptive-slug>.md  # Wiki page
 ├── analyses/         # Research, evidence, analysis
 │   ├── YYYYMMDD_HHMM_slug/
 │   │   ├── README.md  # Required entrypoint
@@ -103,7 +103,9 @@ A verified implementation in an isolated branch/worktree is an intermediate stat
 │       ├── SKILL.md  # Required entrypoint
 │       └── ...
 └── templates/        # Document and artifact templates
-    └── work-item.md  # Markdown-first task template
+    ├── work-item.md  # Markdown-first task template
+    ├── wiki-index.md
+    └── wiki-topic-index.md
 ```
 
 **Discovery:** Treat `.ai/` as the repository's persistent memory. Explore directories using `ls`, `find`, `rg --files`, or equivalents. Use filename prefixes, sorting, and filtering for efficient navigation. Proactively inspect related files, follow references, and investigate dependencies, previous decisions, and documentation. When uncertain, expand the search rather than assume information is irrelevant. Never sacrifice understanding to reduce context consumption.
@@ -209,12 +211,13 @@ Each log should explain **what happened, why it matters, and what comes next**, 
 
 ## 5. Wiki
 
-`wiki/` is a flat collection: all wiki pages and index files live directly in this directory. Do not create topic, lifecycle, or content-type subdirectories. Wiki pages are `wiki/<slug>.md` files. `wiki/INDEX.md` is the global entrypoint; optional topic sub-indexes are named `wiki/INDEX_<slug>.md` (for example, `INDEX_deploy.md`).
+`wiki/` is a flat collection: all wiki pages and index files live directly in this directory. Do not create topic, lifecycle, or content-type subdirectories. Wiki page filenames must be informative, specific, stable, lowercase `kebab-case` slugs that describe their subject; avoid vague names, timestamps, and sequence numbers. Wiki pages use the form `wiki/<descriptive-slug>.md`. `wiki/INDEX.md` is required whenever the wiki contains pages and is the global entrypoint; optional topic sub-indexes are named `wiki/INDEX_<slug>.md` (for example, `INDEX_deploy.md`).
 
 **`wiki/` is the living knowledge base and authoritative documentation of the repository.** It must enable agents and humans to understand the project without reconstructing its history.
 
 - Read `wiki/INDEX.md` before navigating, then read only the relevant topic sub-indexes and pages.
-- Keep `wiki/INDEX.md` concise and scannable. Link each topic sub-index once and list pages that are not assigned to a sub-index. Each wiki page must appear in exactly one index: the global index or one topic sub-index. Do not duplicate sub-indexed pages in the global catalog.
+- Use `.ai/templates/wiki-index.md` and `.ai/templates/wiki-topic-index.md` as starting points for new indexes; adapt them to the project's actual topics and remove irrelevant example sections.
+- Keep `wiki/INDEX.md` concise and scannable. Keep essential cross-cutting pages directly in `wiki/INDEX.md`. Link each topic sub-index once and list only pages that are not assigned to a sub-index. Each content page must appear in exactly one index: the global index or one topic sub-index. Do not duplicate sub-indexed pages in the global catalog.
 - Create a topic sub-index proactively when the global index becomes hard to scan in one quick pass, combines distinct topics that are not usually relevant to the same task, or contains a section whose detail can be loaded only by agents working in that topic. For example, group deployment pages in `INDEX_deploy.md` and link that sub-index from `INDEX.md`. Use this to avoid making agents load unrelated wiki entries; do not wait for a fixed page count.
 - Keep each `INDEX_<slug>.md` focused and scannable: list each page in its scope once with a relative link and brief description. Keep all index files directly in `wiki/`; express hierarchy through index links, not directories.
 - Proactively search and consult existing wiki pages before making assumptions or implementing consequential changes.
@@ -347,6 +350,7 @@ Skills package reusable procedures and specialized approaches together. A skill 
 - `skills/` is not a flat collection of skill files: each skill is a directory, never a loose Markdown file directly under `skills/`; `INDEX.md` is the catalog exception and is not itself a skill.
 - `SKILL.md` is required at the root of every skill directory. Keep references, scripts, assets, tests, and other supporting material inside that skill's directory when they are specific to it; keep genuinely shared tools in their shared location.
 - A matching skill trigger makes that skill's procedure and constraints applicable. Skills whose triggers do not match remain optional unless an applicable rule or task instruction requires them.
+- Discover available skills in `.ai/skills/` and optional `.ai/global/skills/`; consult `.ai/global/INDEX.md` before loading shared skills and use only relevant categories.
 - Update `skills/INDEX.md` in the same change whenever a project-local skill directory is created, renamed, moved, or removed, or when its scope changes. Global skills remain indexed by `.ai/global/INDEX.md` or relevant global documentation.
 
 ## 11. Templates

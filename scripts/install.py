@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Sequence
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 PROJECT_NAME = "GAMK"
 PROJECT_SLUG = "gamk"
 SOURCE_MANIFEST_FORMAT = "gamk-source"
@@ -334,7 +334,7 @@ Inspect relevant files before changing anything:
 - Mother instructions: `{source_agents}`
 - Consumer template: `{consumer_agents}`
 - Existing target context: `{target.ai_dir}`
-- Files that will be added if installation is approved: `{target.root / 'AGENTS.md'}`, `{target.root / MANIFEST}`, and the documented `.ai/` directory structure.
+- Files that will be added if installation is approved: `{target.root / 'AGENTS.md'}`, `{target.root / MANIFEST}`, .ai/templates/wiki-index.md, .ai/templates/wiki-topic-index.md, and the documented `.ai/` directory structure.
 
 Analysis-layout migration:
 - Do not rewrite existing analysis content automatically.
@@ -362,7 +362,16 @@ Procedure-to-skill migration (schema 6 to 7):
 - Add a clear `When to use` section to each skill, update `skills/INDEX.md`, and verify that all references point to the new package locations.
 - Update the consumer `AGENTS.md` context map and project instructions to describe the unified skills category; refresh current project memory and documentation where relevant.
 - Schema 5 consumers need both the work-and-forms layout migration and this procedure migration. Schema 6 consumers need the procedure migration; consumers with any other legacy state should adapt each applicable layout step after inspecting the actual files.
-- Do not delete or rewrite legacy workflow files, or update consumer provenance to schema 7, until the user approves the migration and every procedure and supporting file is accounted for.
+- Do not delete or rewrite legacy workflow files, or update consumer provenance until the user approves the migration and every procedure and supporting file is accounted for.
+
+Wiki-index migration (schema 7 to 8):
+- Schema 8 provides root-index and topic-index templates and establishes descriptive page naming and routed wiki navigation.
+- For schema 7, preserve existing wiki pages, filenames, and links. Do not rename or move content automatically.
+- If the user approves this change, copy .ai/templates/project/.ai/templates/wiki-index.md and .ai/templates/project/.ai/templates/wiki-topic-index.md into the consumer's .ai/templates/.
+- Keep the wiki filesystem flat. Keep essential cross-cutting pages directly in wiki/INDEX.md; route specialized groups through focused wiki/INDEX_<topic-slug>.md files when that reduces unrelated reading. Catalog every content page exactly once across the root and topic indexes.
+- Use informative, specific, stable, lowercase kebab-case page slugs. Treat renaming existing pages as a separate, explicit change and update all links together.
+- For schemas 6 and earlier, apply each relevant earlier layout migration after inspecting the actual consumer tree; preserve all existing content and resolve collisions deliberately.
+- Update consumer provenance to schema 8 only after the complete user-approved migration is finished.
 
 Preserve project instructions, current behavior, and legacy material. Integrate an existing root AGENTS.md responsibly; do not replace it wholesale. Explain structural changes and tradeoffs, identify legacy content requiring reconstruction, and ask the user before consequential or uncertain edits. Do not delete residual files merely to match the template.
 

@@ -179,7 +179,7 @@ The directories have distinct jobs:
 - `global/` is optional shared context, either a directory or local symlink;
 - `rules/` contains mandatory context-specific behavior;
 - `skills/` packages reusable procedures and specialized approaches in folders with required `SKILL.md` entrypoints and a catalog in `skills/INDEX.md`; skill-specific scripts, tests, references, examples, and assets live under that skill;
-- `templates/` contains reusable document structures; new tasks should start from `.ai/templates/work-item.md`, whose Markdown body is the human-readable operational record and whose YAML frontmatter is a compact summary.
+- `templates/` contains reusable document structures, including the work-item, root wiki-index, and topic-index templates; new tasks should start from `.ai/templates/work-item.md`, whose Markdown body is the human-readable operational record and whose YAML frontmatter is a compact summary.
 
 This division prevents a chat transcript, a task queue, current knowledge, a permanent decision, and a one-off analysis from becoming one unsearchable pile.
 
@@ -242,7 +242,7 @@ The source manifest at `global/manifest.json` identifies the GAMK source and str
 ```json
 {
   "format": "gamk-source",
-  "schema_version": 7,
+  "schema_version": 8,
   "repository_name": "gamk"
 }
 ```
@@ -252,7 +252,7 @@ A full or local consumer receives `.ai/global-manifest.json`:
 ```json
 {
   "format": "gamk-consumer",
-  "schema_version": 7,
+  "schema_version": 8,
   "source_url": null,
   "base_commit": "<full Git commit>",
   "installation_mode": "full"
@@ -261,10 +261,11 @@ A full or local consumer receives `.ai/global-manifest.json`:
 
 The consumer manifest records a credential-free source URL when available, the full source commit used for installation, the structural schema, and the installation mode. It never records the machine-specific absolute path stored in `.ai/global`.
 
-Schema 7 keeps active analysis folders directly under `.ai/analyses/`, completed analyses under `.ai/analyses/closed/done/`, abandoned analyses under `.ai/analyses/closed/wontdo/`, and active or paused work items directly under `.ai/work/`. Creating and pending forms are files directly under `.ai/forms/`, distinguished by YAML status; answered forms remain under `.ai/forms/answered/`. Reusable procedures and specialized guidance are skill packages with required `SKILL.md` entrypoints cataloged by `.ai/skills/INDEX.md`; skill-specific scripts, tests, references, and assets stay inside each skill folder. There is no separate `workflows/` category. Existing consumer projects with schemas 2 through 6 are not migrated or rewritten automatically. An agent-led, user-approved migration must preserve existing analyses, skills, tasks, forms, and workflow procedures; apply each relevant legacy layout migration; update `skills/INDEX.md`; and update provenance only after the approved migration is complete. Schema 6 consumers already have the root-level work and forms layout and need to reconcile legacy workflow procedures into skills; schema 5 and earlier may need both migrations.
+Schema 8 includes schema 7's root-level active work and forms, analysis lifecycle, and skill-package model, and adds wiki index templates and navigation rules. Wiki pages remain flat in .ai/wiki/; INDEX.md keeps essential cross-cutting pages visible and routes specialized topics through one-level INDEX_<topic-slug>.md files. Each page uses a specific, informative, stable lowercase kebab-case filename and appears in exactly one index. The installed .ai/templates/wiki-index.md and .ai/templates/wiki-topic-index.md are starting points, not generic content pages.
 
-The reason for consolidating procedures into skill packages, and the requirement to follow a skill when its declared trigger matches, is recorded in [the skills-own-procedures decision](.ai/decisions/20261207_0941_skills-own-procedures.md).
-The combined schema assignment after integrating parallel schema 6 changes is explained in [the schema 7 decision](.ai/decisions/20261207_1013_schema7_combined-structure.md).
+Existing consumer projects with schemas 2 through 7 are not migrated or rewritten automatically. An agent-led, user-approved migration must preserve existing instructions, pages, filenames, links, analyses, skills, tasks, forms, and workflow procedures; apply each applicable earlier layout migration; reconcile legacy workflows into skills; install the wiki templates; review index routing; and update provenance only after all approved migration work is complete. Schema 7 consumers already have the work/forms and skills layouts and need the wiki migration only.
+
+The reason for consolidating procedures into skill packages and requiring matching skills to be followed is recorded in [the skills-own-procedures decision](.ai/decisions/20261207_0941_skills-own-procedures.md). The combined schema 7 assignment is recorded in [the schema 7 decision](.ai/decisions/20261207_1013_schema7_combined-structure.md); schema 8 adds the wiki model in [the schema 8 decision](.ai/decisions/20261207_1022_schema8-wiki-navigation.md).
 
 GAMK still reads the previous `git-ai-global-source`, `git-ai-global-consumer`, and `git-ai-global` identifiers so existing installations are not made unreadable by the public rename. New installations write GAMK identifiers.
 
@@ -314,8 +315,10 @@ gamk/
 ├── .ai/
 │   ├── work/                        This repository's task state
 │   ├── logs/                        Project journal
-│   ├── wiki/                        Current architecture/operations knowledge
-│   │   └── INDEX.md                 Wiki page catalog and navigation entrypoint
+│   ├── wiki/                        Flat project knowledge with routed indexes
+│   │   ├── INDEX.md                 Essential pages and topic routing
+│   │   ├── INDEX_<topic-slug>.md    Scoped topic catalog
+│   │   └── <descriptive-page-slug>.md Wiki content
 │   ├── analyses/                    Active analysis folders and closed archive
 │   │   ├── YYYYMMDD_HHMM_slug/      Active analysis with required README.md
 │   │   └── closed/{done,wontdo}/    Completed or abandoned analysis folders
@@ -325,7 +328,10 @@ gamk/
 │   │   ├── work-item.md             Convenience link to the shared task template
 │   │   └── project/                 Local consumer template package
 │   │       ├── AGENTS.md            Shared consumer instruction source
-│   │       └── .ai/templates/work-item.md
+│   │       └── .ai/templates/
+│   │           ├── work-item.md
+│   │           ├── wiki-index.md
+│   │           └── wiki-topic-index.md
 │   ├── rules/                       Mother-local mandatory rules and index
 │   └── skills/                      Mother-local procedure and capability packages
 │       ├── <skill>/                 Self-organized skill package
@@ -336,7 +342,7 @@ gamk/
 └── README.md                        This entrypoint
 ```
 
-`.ai/templates/project/AGENTS.md` is the canonical shared instruction source and remains local to GAMK. The root `AGENTS.md` is generated from that template plus `.ai/templates/mother-AGENTS.extensions.md`; it must not be edited by hand. Consumer projects receive the generated `AGENTS.md`, not this source template. The mother-local `.ai/templates/work-item.md` convenience link points to `.ai/templates/project/.ai/templates/work-item.md`, which is installed as the consumer's `.ai/templates/work-item.md`.
+`.ai/templates/project/AGENTS.md` is the canonical shared instruction source and remains local to GAMK. The root `AGENTS.md` is generated from that template plus `.ai/templates/mother-AGENTS.extensions.md`; it must not be edited by hand. Consumer projects receive the generated `AGENTS.md`, not this source template. The mother-local work-item convenience link points to the shared task template. Full and copy-only installs provide the work-item and wiki index templates in the consumer .ai/templates/; they do not create generic wiki pages or a placeholder index.
 
 ## How to maintain GAMK
 
@@ -409,10 +415,16 @@ Native Windows validation is still required for NTFS symlink permissions, `cmd.e
 
 - [`global/INDEX.md`](global/INDEX.md) — optional reusable personal agent context;
 - [`.ai/rules/INDEX.md`](.ai/rules/INDEX.md) — GAMK-only maintenance rules;
-- [`.ai/skills/INDEX.md`](.ai/skills/INDEX.md) — catalog of mother-local procedure and capability packages;
-- [`.ai/decisions/20261207_0941_skills-own-procedures.md`](.ai/decisions/20261207_0941_skills-own-procedures.md) — why skills now contain reusable procedures;
-- [`.ai/wiki/INDEX.md`](.ai/wiki/INDEX.md) — wiki page catalog and navigation entrypoint;
-- [`gamk.md`](.ai/wiki/gamk.md) — architecture and operations;
+- [Skills catalog](.ai/skills/INDEX.md) — mother-local procedure and capability packages;
+- [Skills decision](.ai/decisions/20261207_0941_skills-own-procedures.md) — why skills now contain reusable procedures;
+- [Schema 7 decision](.ai/decisions/20261207_1013_schema7_combined-structure.md) — why root work/forms and skills use schema 7;
+- [Schema 8 decision](.ai/decisions/20261207_1022_schema8-wiki-navigation.md) — why wiki routing and templates use schema 8;
+- [Wiki root index](.ai/wiki/INDEX.md) — essential references and topic routing;
+- [Consumer topic index](.ai/wiki/INDEX_consumer-installation-and-migration.md) — scoped installation and migration references;
+- [GAMK source and consumer model](.ai/wiki/gamk-source-and-consumer-model.md) — source repository, consumer templates, distribution model, and worktree lifecycle;
+- [Consumer installation and safety](.ai/wiki/consumer-installation-and-safety.md) — consumer install modes and write boundaries;
+- [Consumer schema and migration](.ai/wiki/consumer-schema-and-migration.md) — installed schema and approved upgrades;
+- [Platform support and validation](.ai/wiki/platform-support-and-validation.md) — tested platform behavior and current validation gaps;
 - [`20261102_2005_agents-parity/SKILL.md`](.ai/skills/20261102_2005_agents-parity/SKILL.md) — shared/mother instruction parity;
 - [`20261102_2005_structural-upgrade/SKILL.md`](.ai/skills/20261102_2005_structural-upgrade/SKILL.md) — deliberate consumer upgrades;
 - [`20261102_2239_powershell-wrapper-validation/SKILL.md`](.ai/skills/20261102_2239_powershell-wrapper-validation/SKILL.md) — NixOS PowerShell validation and its local runner;
