@@ -10,7 +10,10 @@ import tempfile
 from pathlib import Path
 
 
-REPOSITORY = Path(__file__).resolve().parents[1]
+REPOSITORY = next(
+    parent for parent in Path(__file__).resolve().parents
+    if (parent / "scripts/install.py").is_file()
+)
 
 
 def pwsh_prefix() -> list[str]:

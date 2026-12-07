@@ -26,7 +26,7 @@ Validate the Windows-specific portions that cannot be proven through NixOS Power
 
 ## Current status
 
-Not run. The NixOS PowerShell workflow is complete as a wrapper pre-validation, but it does not establish native Windows support.
+Not run. The NixOS PowerShell validation skill at `.ai/skills/20261102_2239_powershell-wrapper-validation/SKILL.md` provides wrapper pre-validation, but it does not establish native Windows support.
 
 ## Completion criteria
 

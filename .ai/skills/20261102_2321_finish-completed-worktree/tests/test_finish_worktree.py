@@ -9,8 +9,8 @@ import unittest
 from pathlib import Path
 
 
-REPOSITORY = Path(__file__).resolve().parents[1]
-SCRIPT = REPOSITORY / "scripts" / "finish-worktree.py"
+SKILL = Path(__file__).resolve().parents[1]
+SCRIPT = SKILL / "scripts" / "finish-worktree.py"
 
 
 class FinishWorktreeTests(unittest.TestCase):

@@ -73,9 +73,13 @@ class InstallerTests(unittest.TestCase):
         self.assertIn("Treat `skills/` as a container of skill directories", result.stdout)
         self.assertIn("move each loose project-local skill Markdown file", result.stdout)
         self.assertIn("Every migrated or newly created skill directory must contain `SKILL.md`", result.stdout)
-        self.assertIn("Work-and-forms layout migration (schema 5 to 6):", result.stdout)
+        self.assertIn("Work-and-forms layout migration (schemas 5 and earlier):", result.stdout)
         self.assertIn("Move each Markdown file from `work/doing/` to `work/`", result.stdout)
         self.assertIn("Creating and pending forms now live directly in `forms/`", result.stdout)
+        self.assertIn("Procedure-to-skill migration (schema 6 to 7):", result.stdout)
+        self.assertIn("For schema 5 or 6, or any existing `.ai/workflows/`", result.stdout)
+        self.assertIn("Do not delete or rewrite legacy workflow files", result.stdout)
+        self.assertIn("Update the consumer `AGENTS.md` context map", result.stdout)
 
     def test_root_and_consumer_agents_are_aligned(self):
         root = (REPOSITORY / "AGENTS.md").read_text(encoding="utf-8")
@@ -94,7 +98,7 @@ class InstallerTests(unittest.TestCase):
             "**Discovery:** Treat `.ai/` as the repository's persistent memory.",
             "Every activity must be tracked in `.ai/work/`.",
             "**Project instructions:** At startup, discover applicable project rules in `.ai/rules/`",
-            "`wiki/INDEX.md` is the global entrypoint",
+            "Read `wiki/INDEX.md` before navigating",
             "update its owning index in the same change",
             "Each analysis is a directory named `YYYYMMDD_HHMM_<slug>/`",
             "Active or paused analyses live directly under `analyses/`",
@@ -116,10 +120,11 @@ class InstallerTests(unittest.TestCase):
             "## 7. Decisions",
             "## 8. Forms",
             "## 9. Rules",
-            "## 10. Workflows",
-            "## 11. Skills",
-            "## 12. Templates",
-            "## 13. Operating Principles",
+            "Every skill's `SKILL.md` must state when it applies",
+            "read and follow each applicable `SKILL.md` completely",
+            "## 10. Skills",
+            "## 11. Templates",
+            "## 12. Operating Principles",
         ):
             with self.subTest(shared_contract=shared_contract):
                 self.assertIn(shared_contract, root)
@@ -133,7 +138,7 @@ class InstallerTests(unittest.TestCase):
             text = path.read_text(encoding="utf-8")
             for contract in (
                 "A task is complete only when its implementation is verified and its delivery boundary is satisfied",
-                "If the delivery path is already explicit and authorized, continue through the safe project workflow.",
+                "If the delivery path is already explicit and authorized, continue through the project's safe delivery procedure.",
                 "If it is not explicit, keep the task directly in `work/`",
                 "Inspect Markdown task files directly in `work/` first.",
                 "Do not create `creating/` or `pending/` subdirectories.",
@@ -241,11 +246,11 @@ class InstallerTests(unittest.TestCase):
             with self.subTest(page=page):
                 self.assertIn(f"]({page})", index)
 
-    def test_mother_extension_names_local_rules_and_workflow(self):
+    def test_mother_extension_names_local_rules_and_skill(self):
         text = (REPOSITORY / ".ai/templates/mother-AGENTS.extensions.md").read_text(encoding="utf-8")
         self.assertIn("canonical GAMK source repository", text)
         self.assertIn("Read every applicable mother-local rule in `.ai/rules/`", text)
-        self.assertIn("mother-local workflow `update-agent-instructions.md`", text)
+        self.assertIn(".ai/skills/20261102_2005_agents-parity/SKILL.md", text)
         self.assertIn("never installed into consumer projects", text)
 
     def test_consumer_agents_describe_global_directory_and_symlink_loading(self):
@@ -270,7 +275,8 @@ class InstallerTests(unittest.TestCase):
         for distribution_term in ("consumer", "symlink", "linked", "copied"):
             with self.subTest(distribution_term=distribution_term):
                 self.assertNotIn(distribution_term, global_index.lower())
-        for category in ("rules", "workflows", "skills", "hosts"):
+        self.assertNotIn("workflows/", global_index)
+        for category in ("rules", "skills", "hosts"):
             with self.subTest(index_category=category):
                 self.assertIn(f"| `{category}/` | `empty` |", global_index)
                 actual = [
@@ -283,7 +289,8 @@ class InstallerTests(unittest.TestCase):
         self.assertNotIn("context-loading.md", global_index)
         self.assertFalse((REPOSITORY / "global" / "rules" / "system-maintenance.md").exists())
         self.assertFalse((REPOSITORY / "global" / "rules" / "context-loading.md").exists())
-        for category in ("rules", "workflows", "skills", "hosts"):
+        self.assertFalse((REPOSITORY / "global" / "workflows").exists())
+        for category in ("rules", "skills", "hosts"):
             with self.subTest(global_category=category):
                 self.assertTrue((REPOSITORY / "global" / category).is_dir())
         local_rules = (REPOSITORY / ".ai" / "rules" / "INDEX.md").read_text(encoding="utf-8")
@@ -292,6 +299,7 @@ class InstallerTests(unittest.TestCase):
 
     def test_consumer_agents_do_not_embed_mother_only_skill_or_rule_names(self):
         text = (REPOSITORY / ".ai" / "templates" / "project" / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertNotIn(".ai/workflows/", text)
         self.assertNotIn("20261102_2005_agents-parity.md", text)
         self.assertNotIn("20261102_2005_structural-upgrade.md", text)
         self.assertNotIn("20261102_2321_finish-completed-worktree.md", text)
@@ -300,6 +308,7 @@ class InstallerTests(unittest.TestCase):
         self.assertIn("optional `.ai/global/rules/`", text)
         self.assertIn("Global skills remain indexed by `.ai/global/INDEX.md`", text)
         self.assertIn("attempt to read `.ai/global/INDEX.md` directly", text)
+        self.assertIn("Do not assume every category exists.", text)
         self.assertNotIn("canonical source repository may maintain a local index", text)
 
     def test_worktree_cleanup_is_shared_and_tool_independent(self):
@@ -324,45 +333,6 @@ class InstallerTests(unittest.TestCase):
         extension = (REPOSITORY / ".ai/templates/mother-AGENTS.extensions.md").read_text(encoding="utf-8")
         self.assertNotIn("finish-completed-worktree", extension)
         self.assertNotIn("finish-worktree.py", extension)
-
-    def test_mother_agents_generator_is_deterministic_and_separates_extensions(self):
-        result = self.invoke_generator()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        generated = (REPOSITORY / "AGENTS.md").read_text(encoding="utf-8")
-        template = (REPOSITORY / ".ai" / "templates" / "project" / "AGENTS.md").read_text(encoding="utf-8")
-        extension = (REPOSITORY / ".ai" / "templates" / "mother-AGENTS.extensions.md").read_text(encoding="utf-8").strip()
-
-        self.assertTrue(generated.startswith(template.rstrip() + "\n\n"))
-        self.assertEqual(generated.count("# Agent Instructions"), 1)
-        self.assertTrue(generated.endswith(extension + "\n"))
-        self.assertIn("mother-local rule", generated)
-        self.assertIn("canonical GAMK source repository", generated)
-        self.assertNotIn("Mother repository extensions", template)
-        self.assertNotIn(".ai/rules/20261102_2005_agents-parity.md", template)
-
-        check = subprocess.run(
-            [sys.executable, str(REPOSITORY / "scripts" / "generate_mother_agents.py"), "--check"],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        self.assertEqual(check.returncode, 0, check.stderr)
-
-        # A stale generated file must be detected without modifying it.
-        (REPOSITORY / "AGENTS.md").write_text("stale\n", encoding="utf-8")
-        stale = self.invoke_generator("--check")
-        self.assertEqual(stale.returncode, 1)
-        self.assertEqual((REPOSITORY / "AGENTS.md").read_text(encoding="utf-8"), "stale\n")
-        repaired = self.invoke_generator()
-        self.assertEqual(repaired.returncode, 0, repaired.stderr)
-
-    def invoke_generator(self, *args):
-        return subprocess.run(
-            [sys.executable, str(REPOSITORY / "scripts" / "generate_mother_agents.py"), *args],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
 
     def test_install_fails_before_any_write_for_existing_agents_or_ai_directory(self):
         for signal in ("agents", "ai"):
@@ -430,6 +400,7 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(manifest["format"], install.CONSUMER_MANIFEST_FORMAT)
         self.assertEqual(manifest["base_commit"], install.source_identity(REPOSITORY)[0])
         self.assertEqual(manifest["schema_version"], install.SCHEMA_VERSION)
+        self.assertFalse((root / ".ai" / "workflows").exists())
         self.assertEqual(manifest["installation_mode"], "full")
         self.assertNotIn(str(REPOSITORY), json.dumps(manifest))
         self.assertEqual(manifest["source_url"], install.source_identity(REPOSITORY)[1])
@@ -440,14 +411,15 @@ class InstallerTests(unittest.TestCase):
         )
         self.assertIn("ignore `.ai/global`", result.stdout)
 
-    def test_schema_6_layout_has_root_active_work_and_forms(self):
-        self.assertEqual(install.SCHEMA_VERSION, 6)
+    def test_schema_7_layout_has_root_work_forms_and_no_workflows(self):
+        self.assertEqual(install.SCHEMA_VERSION, 7)
         self.assertIn("work", install.PROJECT_DIRECTORIES)
         self.assertIn("forms", install.PROJECT_DIRECTORIES)
         self.assertIn("forms/answered", install.PROJECT_DIRECTORIES)
         self.assertNotIn("work/doing", install.PROJECT_DIRECTORIES)
         self.assertNotIn("forms/creating", install.PROJECT_DIRECTORIES)
         self.assertNotIn("forms/pending", install.PROJECT_DIRECTORIES)
+        self.assertNotIn("workflows", install.PROJECT_DIRECTORIES)
         self.assertIn("analyses/closed/done", install.PROJECT_DIRECTORIES)
         self.assertIn("analyses/closed/wontdo", install.PROJECT_DIRECTORIES)
         self.assertNotIn("analyses/doing", install.PROJECT_DIRECTORIES)
@@ -463,6 +435,7 @@ class InstallerTests(unittest.TestCase):
             self.assertNotIn("analyses/doing", text)
             self.assertNotIn("analyses/done", text)
             self.assertNotIn("analyses/wontdo", text)
+            self.assertNotIn("workflows", text)
 
     def test_source_analysis_folders_are_root_active_or_closed_complete_directories(self):
         analysis_root = REPOSITORY / ".ai" / "analyses"
@@ -499,8 +472,21 @@ class InstallerTests(unittest.TestCase):
                 continue
             with self.subTest(skill=child):
                 self.assertTrue(child.is_dir())
-                self.assertTrue((child / "SKILL.md").is_file())
+                skill = child / "SKILL.md"
+                self.assertTrue(skill.is_file())
+                self.assertIn("## When to use", skill.read_text(encoding="utf-8"))
                 self.assertIn(f"]({child.name}/SKILL.md)", index_text)
+
+    def test_mother_skills_keep_their_exclusive_supporting_scripts(self):
+        self.assertTrue((REPOSITORY / ".ai/skills/20261102_2005_agents-parity/scripts/generate_mother_agents.py").is_file())
+        self.assertTrue((REPOSITORY / ".ai/skills/20261102_2005_agents-parity/tests/test_generate_mother_agents.py").is_file())
+        self.assertTrue((REPOSITORY / ".ai/skills/20261102_2239_powershell-wrapper-validation/scripts/test_powershell_wrappers.py").is_file())
+        self.assertTrue((REPOSITORY / ".ai/skills/20261102_2321_finish-completed-worktree/scripts/finish-worktree.py").is_file())
+        self.assertTrue((REPOSITORY / ".ai/skills/20261102_2321_finish-completed-worktree/tests/test_finish_worktree.py").is_file())
+        self.assertFalse((REPOSITORY / "scripts/generate_mother_agents.py").exists())
+        self.assertFalse((REPOSITORY / "scripts/test_powershell_wrappers.py").exists())
+        self.assertFalse((REPOSITORY / "scripts/finish-worktree.py").exists())
+        self.assertFalse((REPOSITORY / "scripts/test_finish_worktree.py").exists())
 
     def test_status_reports_not_installed_without_writing(self):
         root = self.project()

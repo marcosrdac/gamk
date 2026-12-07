@@ -35,7 +35,7 @@ $directories = @(
     'analyses/closed/done', 'analyses/closed/wontdo',
     'logs', 'rules', 'skills', 'templates', 'wiki', 'work', 'work/next',
     'work/pool/backlog', 'work/pool/blocked', 'work/pool/ideas',
-    'work/closed/done', 'work/closed/wontdo', 'workflows'
+    'work/closed/done', 'work/closed/wontdo'
 )
 
 New-Item -ItemType Directory -Force -Path (Join-Path $TargetRoot '.ai') | Out-Null

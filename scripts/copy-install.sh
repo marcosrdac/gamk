@@ -40,7 +40,7 @@ for directory in \
     analyses/closed/done analyses/closed/wontdo \
     logs rules skills templates wiki work work/next \
     work/pool/backlog work/pool/blocked work/pool/ideas \
-    work/closed/done work/closed/wontdo workflows; do
+    work/closed/done work/closed/wontdo; do
     mkdir -p "$TARGET_ROOT/.ai/$directory"
 done
 

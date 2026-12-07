@@ -56,8 +56,8 @@ Never remove the current worktree, a dirty worktree, or an unmerged branch. Neve
 
 A verified implementation in an isolated branch/worktree is an intermediate state, not a delivered result. A task is complete only when its implementation is verified and its delivery boundary is satisfied: integrated into the approved base branch, submitted through the project's required PR/review flow, released, or explicitly left isolated at the user's request.
 
-- Before ending a change or build task, inspect the applicable workflows and current Git state for the expected delivery path: direct integration, `dev`/`main`, pull request, review, push, release, or worktree cleanup.
-- If the delivery path is already explicit and authorized, continue through the safe project workflow. If it is not explicit, keep the task directly in `work/`, report exactly what is ready and what remains, and proactively ask whether to continue through the appropriate integration, PR, release, or cleanup steps.
+- Before ending a change or build task, inspect applicable skills and current Git state for the expected delivery path: direct integration, `dev`/`main`, pull request, review, push, release, or worktree cleanup.
+- If the delivery path is already explicit and authorized, continue through the project's safe delivery procedure. If it is not explicit, keep the task directly in `work/`, report exactly what is ready and what remains, and proactively ask whether to continue through the appropriate integration, PR, release, or cleanup steps.
 - A request to diagnose, review, explain, or propose does not authorize implementation or delivery. A request to fix or build authorizes the in-scope implementation and verification, but it does not silently authorize a merge, push, PR, release, external message, or other consequential handoff that the user has not chosen.
 - Do not describe an isolated implementation as “concluído”, “resolvido” or “entregue”. Use language such as “implementação verificada no worktree `<path>`; aguardando destino de entrega” until the delivery boundary is satisfied.
 - If the user explicitly chooses to leave the result isolated, record that boundary in the task and final response; only then may the task be closed without integration or cleanup.
@@ -97,7 +97,6 @@ A verified implementation in an isolated branch/worktree is an intermediate stat
 │   └── answered/      # Completed forms
 ├── global/           # Optional shared context (directory or local symlink)
 ├── rules/            # Mandatory context-specific instructions
-├── workflows/        # Repeatable operational procedures
 ├── skills/           # Specialized agent capabilities
 │   ├── INDEX.md      # Skills catalog (not a skill)
 │   └── YYYYMMDD_HHMM_slug/
@@ -111,7 +110,7 @@ A verified implementation in an isolated branch/worktree is an intermediate stat
 
 **Relationship:** Other `.ai/` directories hold artifacts, knowledge, and operational resources associated with work. Link each work item to the artifacts it produces or depends on.
 
-**Project instructions:** At startup, discover applicable project rules in `.ai/rules/` and read each rule relevant to the task before acting. Follow relevant workflows in `.ai/workflows/`, then consult project skills in `.ai/skills/` when they can improve the work. These project-local instructions are distinct from optional shared global context.
+**Project instructions:** At startup, discover applicable project rules in `.ai/rules/` and read each rule relevant to the task before acting. When project skills exist, read `.ai/skills/INDEX.md`, match the task against each skill's `When to use` section, and read and follow every matching skill. Rules may require a skill regardless of its ordinary trigger. These project-local instructions are distinct from optional shared global context.
 
 **Optional shared context:** At startup, attempt to read `.ai/global/INDEX.md` directly. If the link, file, or contents are absent or unreadable, continue without global context; do not first test for the path or scan other global directories. Treat the index as the catalog of available categories, follow its “Always Read” entries when present, and consume only categories relevant to the task. Do not assume every category exists. Global guidance is a personal default: explicit task instructions take precedence over project instructions, which take precedence over global context. Global context must not be required for collaborators.
 
@@ -338,36 +337,23 @@ Rules contain mandatory context-specific instructions.
 - Maintain a complete project-local rules index in `.ai/` documentation containing each filename and a brief scope. Global rules are indexed by `.ai/global/INDEX.md` or relevant global documentation.
 - When creating, renaming, or removing project-local rules, update their index immediately.
 
-## 10. Workflows
-
-`workflows/<YYYYMMDD>_<HHMM>_<slug>.md`
-
-Workflows document established, repeatable procedures: development setup, deployment, migrations, authentication, verification, releases, etc.
-
-- Explore `workflows/` before reconstructing an existing operational procedure.
-- Follow documented procedures while validating their applicability to the current environment.
-- Update workflows when verified procedures change.
-- Skills may reference or orchestrate multiple workflows.
-- Discover workflows through directory listings; no mandatory index in `AGENTS.md`.
-
-## 11. Skills
+## 10. Skills
 
 When project-local skills exist, `skills/` is a container of skill directories and `skills/INDEX.md` is their catalog.
 
-Skills describe specialized agent capabilities, approaches, and reusable problem-solving methods. They may reference workflows, templates, rules, and other resources.
+Skills package reusable procedures and specialized approaches together. A skill may describe repeatable setup, migration, verification, release, or other operational procedures; it may also include scripts, tests, references, examples, and assets in subdirectories within that skill's folder.
 
-- Read `skills/INDEX.md` before selecting a project-local skill, then read the relevant directory's `SKILL.md` completely.
+- Every skill's `SKILL.md` must state when it applies. Read `skills/INDEX.md`, match the task to those triggers, and read and follow each applicable `SKILL.md` completely.
 - `skills/` is not a flat collection of skill files: each skill is a directory, never a loose Markdown file directly under `skills/`; `INDEX.md` is the catalog exception and is not itself a skill.
-- `SKILL.md` is required at the root of every skill directory. Keep optional references, scripts, assets, and other supporting material inside that skill's directory.
-- Consult available skills when they could improve the work.
-- Unlike rules, skills are optional unless explicitly required by an applicable instruction.
+- `SKILL.md` is required at the root of every skill directory. Keep references, scripts, assets, tests, and other supporting material inside that skill's directory when they are specific to it; keep genuinely shared tools in their shared location.
+- A matching skill trigger makes that skill's procedure and constraints applicable. Skills whose triggers do not match remain optional unless an applicable rule or task instruction requires them.
 - Update `skills/INDEX.md` in the same change whenever a project-local skill directory is created, renamed, moved, or removed, or when its scope changes. Global skills remain indexed by `.ai/global/INDEX.md` or relevant global documentation.
 
-## 12. Templates
+## 11. Templates
 
 `templates/`
 
-Reusable structures for tasks, logs, decisions, analyses, forms, rules, workflows, skills, and other artifacts.
+Reusable structures for tasks, logs, decisions, analyses, forms, rules, skills, and other artifacts.
 
 - Discover templates through directory listings.
 - Start work items from `.ai/templates/work-item.md` when it is available. It is installed from the source template package and is designed to be adapted, not copied verbatim into every task.
@@ -376,7 +362,7 @@ Reusable structures for tasks, logs, decisions, analyses, forms, rules, workflow
 - Adapt templates to actual requirements; avoid unnecessary or empty sections.
 - Improve templates when recurring shortcomings become evident.
 
-## 13. Operating Principles
+## 12. Operating Principles
 
 - **Isolate execution:** use dedicated Git worktrees and branches unless explicitly instructed otherwise.
 - **Preserve continuity:** keep task progress, next actions, dependencies, branch, and worktree recoverable after any context reset.
@@ -385,6 +371,6 @@ Reusable structures for tasks, logs, decisions, analyses, forms, rules, workflow
 - **Keep memory current:** `wiki/` for lasting understanding, `decisions/` for commitments, `logs/` for the ongoing project narrative.
 - **Support asynchronous decisions:** provide comprehensive, independently answerable forms; respect partial responses.
 - **Write efficiently:** favor accurate, structured, useful records over redundant narration. Do not confuse concise writing with superficial analysis.
-- **Respect instructions:** applicable rules are mandatory; workflows prescribe repeatable execution, and skills provide optional specialized support.
-- **Preserve `AGENTS.md`:** do not modify it without explicit user instruction. If an `.ai/workflows/` workflow applies to maintaining instructions, follow that workflow.
+- **Respect instructions:** applicable rules provide mandatory constraints; applicable skills provide procedures and specialized methods.
+- **Preserve `AGENTS.md`:** do not modify it without explicit user instruction. Follow any applicable skill for maintaining agent instructions.
 - **Never invent context:** verify existing state, investigate uncertainty, and preserve evidence.

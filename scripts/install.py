@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Sequence
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 PROJECT_NAME = "GAMK"
 PROJECT_SLUG = "gamk"
 SOURCE_MANIFEST_FORMAT = "gamk-source"
@@ -28,7 +28,7 @@ PROJECT_DIRECTORIES = (
     # are intentionally not generated from mother-local skills.
     "logs", "rules", "skills", "templates", "wiki", "work", "work/next",
     "work/pool/backlog", "work/pool/blocked", "work/pool/ideas",
-    "work/closed/done", "work/closed/wontdo", "workflows",
+    "work/closed/done", "work/closed/wontdo",
 )
 AGENT_FILES = (
     "AGENTS.md", "CLAUDE.md", "GEMINI.md", ".cursorrules", ".clinerules",
@@ -348,12 +348,21 @@ Skills-layout migration:
 - Every migrated or newly created skill directory must contain `SKILL.md` at its root; keep references, scripts, assets, and other supporting material inside that directory, and keep `skills/INDEX.md` synchronized.
 - Do not rewrite existing skills or provenance automatically; update the consumer schema only after the approved migration is complete.
 
-Work-and-forms layout migration (schema 5 to 6):
+Work-and-forms layout migration (schemas 5 and earlier):
 - Active or paused work items now live as Markdown files directly in `work/`; `work/next/`, `work/pool/`, and `work/closed/` keep their existing roles.
 - Move each Markdown file from `work/doing/` to `work/`, preserving its filename, YAML, Markdown body, timestamp, and ordering prefix. If a destination filename already exists, compare and reconcile the two records deliberately; never overwrite either one automatically.
 - Creating and pending forms now live directly in `forms/`, distinguished by their YAML `status`; only answered forms remain in `forms/answered/`.
 - Move each Markdown file from `forms/creating/` and `forms/pending/` to `forms/`, preserving its content and filename and confirming/setting `status: creating` or `status: pending` to match its former location. Resolve filename collisions deliberately without overwriting either form.
 - Do not delete legacy directories unless they are empty after review. Preserve unrelated files and update consumer provenance only after the approved migration is complete.
+
+Procedure-to-skill migration (schema 6 to 7):
+- Schema 7 consolidates repeatable procedures into skill packages; new installations do not create a separate `workflows/` category.
+- For schema 5 or 6, or any existing `.ai/workflows/`, inspect every procedure and its references. Preserve its trigger, steps, validation requirements, evidence boundaries, and safety constraints in the relevant skill. Merge it into an existing skill only when the scopes fit; otherwise create a dedicated skill directory with a root `SKILL.md`.
+- Move procedure-specific scripts, tests, references, and assets into that skill's subdirectories when they belong exclusively to it. Keep genuinely shared tools in their shared location.
+- Add a clear `When to use` section to each skill, update `skills/INDEX.md`, and verify that all references point to the new package locations.
+- Update the consumer `AGENTS.md` context map and project instructions to describe the unified skills category; refresh current project memory and documentation where relevant.
+- Schema 5 consumers need both the work-and-forms layout migration and this procedure migration. Schema 6 consumers need the procedure migration; consumers with any other legacy state should adapt each applicable layout step after inspecting the actual files.
+- Do not delete or rewrite legacy workflow files, or update consumer provenance to schema 7, until the user approves the migration and every procedure and supporting file is accounted for.
 
 Preserve project instructions, current behavior, and legacy material. Integrate an existing root AGENTS.md responsibly; do not replace it wholesale. Explain structural changes and tradeoffs, identify legacy content requiring reconstruction, and ask the user before consequential or uncertain edits. Do not delete residual files merely to match the template.
 

@@ -7,8 +7,7 @@
 | Category | Status | Use when relevant |
 | --- | --- | --- |
 | `rules/` | `empty` | Personal defaults or scoped operating preferences |
-| `workflows/` | `empty` | Repeatable operational procedures |
-| `skills/` | `empty` | Reusable specialized procedures |
+| `skills/` | `empty` | Reusable procedures and specialized guidance, including supporting resources |
 | `hosts/` | `empty` | Machine-specific facts; never credentials |
 
 Keep this catalog current when category contents or usage change.

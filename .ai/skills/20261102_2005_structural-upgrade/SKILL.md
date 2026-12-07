@@ -1,5 +1,9 @@
 # Agent-led structural upgrade for consumer projects
 
+## When to use
+
+Use this skill when planning or performing an upgrade to an installed GAMK `.ai/` structure or its instruction contract in a consumer project.
+
 ## Purpose
 
 Guide a deliberate upgrade of an installed `.ai/` structure using this repository's source history, without blindly replacing consumer-maintained context.
@@ -20,6 +24,8 @@ Guide a deliberate upgrade of an installed `.ai/` structure using this repositor
 - For each proposed change, state: intended benefit, what would change, compatibility assumptions, work needed to adapt/rebuild existing context, risks or negative tradeoffs of adopting it, and risks of declining it.
 - Ask the user whether to accept, reject, or defer each change. Do not apply undecided changes. A change that has multiple independent consequences should be split into separate decisions.
 - After approval, adapt consumer files in place while preserving useful legacy behavior and provenance. Never replace an entire `.ai/` tree or `AGENTS.md` merely to match the current template.
+- When migrating from schema 6 to schema 7, inspect every legacy `workflows/` procedure and its supporting files. Reconcile each procedure into a matching skill package or create a dedicated skill, preserve its trigger, steps, validations, evidence boundaries, and safety limits, and update `skills/INDEX.md`. Keep skill-specific scripts and support material inside their skill folders. Do not delete legacy files or update the manifest until the user has approved the change and all procedure content is accounted for.
+- Schema 6 already puts active or paused tasks directly in `work/` and creating or pending forms directly in `forms/`. Schema 5 and earlier may also need those files moved from `work/doing/`, `forms/creating/`, and `forms/pending/`; preserve filenames and contents, set form YAML status to match its former state, and resolve collisions without overwriting either record. For schema 5, perform both the work/forms migration and the workflow-to-skill reconciliation before updating provenance to schema 7.
 - Keep the consumer manifest's installed base commit/schema accurate only after the user-approved migration is actually complete. If only part is adopted, document partial state instead of claiming the consumer is fully upgraded.
 - Run relevant project tests/validation and report remaining differences, deferred decisions, and any residual legacy paths.
 

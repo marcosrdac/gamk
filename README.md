@@ -4,7 +4,7 @@
 
 Most agents are good at solving the next problem. The expensive part is making them remember the decisions, constraints, conventions, unfinished work, and lessons that came before it.
 
-GAMK turns that missing memory into a project-owned, Git-tracked system of context. Instead of repeating the same explanation in every session, the agent can discover the project's instructions, decisions, logs, rules, workflows, skills, and active tasks where the project already lives.
+GAMK turns that missing memory into a project-owned, Git-tracked system of context. Instead of repeating the same explanation in every session, the agent can discover the project's instructions, decisions, logs, rules, skills, and active tasks where the project already lives.
 
 The result is an agent that can:
 
@@ -32,12 +32,11 @@ flowchart LR
         D["decisions/"]
         F["forms/"]
         R["rules/"]
-        P["workflows/"]
         S["skills/"]
         T["templates/"]
         G["global/"]
 
-        W ~~~ L ~~~ K ~~~ I ~~~ D ~~~ F ~~~ R ~~~ P ~~~ S ~~~ T ~~~ G
+        W ~~~ L ~~~ K ~~~ I ~~~ D ~~~ F ~~~ R ~~~ S ~~~ T ~~~ G
     end
 
     style G fill:transparent,stroke:#666,stroke-dasharray: 5 5
@@ -66,7 +65,7 @@ The important shift is that the agent does not begin with an abstract “memory 
 | Benefit | What changes in practice |
 | --- | --- |
 | Continuity | The next session reads the project's durable context instead of relying on chat history. |
-| Consistency | Shared `AGENTS.md`, rules, and workflows give agents a stable operating contract. |
+| Consistency | Shared `AGENTS.md`, rules, and applicable skills give agents a stable operating contract. |
 | Traceability | Decisions and logs preserve not only what changed, but why. |
 | Safer onboarding | New agents discover the same structure and task state from the repository. |
 | Controlled evolution | Template improvements produce evidence for migration; they do not overwrite project-owned context. |
@@ -161,7 +160,7 @@ The consumer's `.ai/global` link contains a machine-specific path and should nor
 
 The installed `AGENTS.md` gives the agent the startup contract. In broad terms, the agent should:
 
-1. discover the project's applicable rules, then follow relevant workflows and consult useful skills;
+1. discover the project's applicable rules, then read and follow every skill whose `When to use` trigger matches the task;
 2. attempt to read `.ai/global/INDEX.md` directly, then load only relevant non-empty global categories;
 3. inspect Markdown task files directly in `.ai/work/` before starting new work;
 4. preserve continuity in tasks, logs, wiki, analyses, decisions, and forms;
@@ -179,8 +178,7 @@ The directories have distinct jobs:
 - `forms/` stores structured, asynchronous user decisions: creating and pending forms are direct files in its root, and answered forms are archived in `answered/`;
 - `global/` is optional shared context, either a directory or local symlink;
 - `rules/` contains mandatory context-specific behavior;
-- `workflows/` stores repeatable procedures;
-- `skills/` stores specialized approaches as folders with required `SKILL.md` entrypoints and a catalog in `skills/INDEX.md`;
+- `skills/` packages reusable procedures and specialized approaches in folders with required `SKILL.md` entrypoints and a catalog in `skills/INDEX.md`; skill-specific scripts, tests, references, examples, and assets live under that skill;
 - `templates/` contains reusable document structures; new tasks should start from `.ai/templates/work-item.md`, whose Markdown body is the human-readable operational record and whose YAML frontmatter is a compact summary.
 
 This division prevents a chat transcript, a task queue, current knowledge, a permanent decision, and a one-off analysis from becoming one unsearchable pile.
@@ -244,7 +242,7 @@ The source manifest at `global/manifest.json` identifies the GAMK source and str
 ```json
 {
   "format": "gamk-source",
-  "schema_version": 6,
+  "schema_version": 7,
   "repository_name": "gamk"
 }
 ```
@@ -254,7 +252,7 @@ A full or local consumer receives `.ai/global-manifest.json`:
 ```json
 {
   "format": "gamk-consumer",
-  "schema_version": 6,
+  "schema_version": 7,
   "source_url": null,
   "base_commit": "<full Git commit>",
   "installation_mode": "full"
@@ -263,7 +261,10 @@ A full or local consumer receives `.ai/global-manifest.json`:
 
 The consumer manifest records a credential-free source URL when available, the full source commit used for installation, the structural schema, and the installation mode. It never records the machine-specific absolute path stored in `.ai/global`.
 
-Schema 6 keeps active analysis folders directly under `.ai/analyses/`, moves completed or abandoned folders to `.ai/analyses/closed/done/` or `.ai/analyses/closed/wontdo/`, and represents project-local skills as `skills/<slug>/SKILL.md` folders cataloged by `skills/INDEX.md`. Active and paused work items are direct Markdown files under `.ai/work/`; planned items, pools, and closed items remain in their own directories. Creating and pending forms are direct Markdown files under `.ai/forms/`, distinguished by YAML status; answered forms remain under `.ai/forms/answered/`. Every analysis is a folder with a required `README.md`; every skill is a folder with a required `SKILL.md`; supporting material stays inside the relevant folder. Existing consumer projects with schemas 2 through 5 are not migrated or rewritten automatically. An agent-led, user-approved migration must preserve existing analyses, skills, tasks, and forms, adapt the legacy paths, then update provenance only after the migration is complete.
+Schema 7 keeps active analysis folders directly under `.ai/analyses/`, completed analyses under `.ai/analyses/closed/done/`, abandoned analyses under `.ai/analyses/closed/wontdo/`, and active or paused work items directly under `.ai/work/`. Creating and pending forms are files directly under `.ai/forms/`, distinguished by YAML status; answered forms remain under `.ai/forms/answered/`. Reusable procedures and specialized guidance are skill packages with required `SKILL.md` entrypoints cataloged by `.ai/skills/INDEX.md`; skill-specific scripts, tests, references, and assets stay inside each skill folder. There is no separate `workflows/` category. Existing consumer projects with schemas 2 through 6 are not migrated or rewritten automatically. An agent-led, user-approved migration must preserve existing analyses, skills, tasks, forms, and workflow procedures; apply each relevant legacy layout migration; update `skills/INDEX.md`; and update provenance only after the approved migration is complete. Schema 6 consumers already have the root-level work and forms layout and need to reconcile legacy workflow procedures into skills; schema 5 and earlier may need both migrations.
+
+The reason for consolidating procedures into skill packages, and the requirement to follow a skill when its declared trigger matches, is recorded in [the skills-own-procedures decision](.ai/decisions/20261207_0941_skills-own-procedures.md).
+The combined schema assignment after integrating parallel schema 6 changes is explained in [the schema 7 decision](.ai/decisions/20261207_1013_schema7_combined-structure.md).
 
 GAMK still reads the previous `git-ai-global-source`, `git-ai-global-consumer`, and `git-ai-global` identifiers so existing installations are not made unreadable by the public rename. New installations write GAMK identifiers.
 
@@ -275,7 +276,7 @@ The repository is both a reusable source and a maintained project in its own rig
 flowchart LR
     T[".ai/templates/project/AGENTS.md<br/>shared consumer instructions"]
     X[".ai/templates/mother-AGENTS.extensions.md<br/>mother-only additions"]
-    N["scripts/generate_mother_agents.py"]
+    N["agents-parity skill generator"]
     A["root AGENTS.md<br/>generated instruction contract"]
     I["scripts/install.py<br/>safe installer"]
     G["global/<br/>reusable context source"]
@@ -300,8 +301,7 @@ GAMK creates the instruction contract and the reusable source that contract can 
 gamk/
 ├── global/
 │   ├── rules/                        Reusable personal rules
-│   ├── workflows/                   Reusable procedures
-│   ├── skills/                      Reusable skills
+│   ├── skills/                      Reusable procedures and specialized guidance
 │   ├── hosts/                       Machine-specific facts
 │   ├── INDEX.md                     Global-context loading map
 │   └── manifest.json                Source identity/schema
@@ -310,8 +310,7 @@ gamk/
 │   ├── install.sh                   Bash entrypoint
 │   ├── install.ps1                  PowerShell entrypoint
 │   ├── copy-install.*               Minimal Python-free installers
-│   ├── generate_mother_agents.py    Root instruction generator
-│   └── finish-worktree.py           Safe completed-worktree cleanup
+│   └── test_install.py              Installer regression suite
 ├── .ai/
 │   ├── work/                        This repository's task state
 │   ├── logs/                        Project journal
@@ -328,8 +327,11 @@ gamk/
 │   │       ├── AGENTS.md            Shared consumer instruction source
 │   │       └── .ai/templates/work-item.md
 │   ├── rules/                       Mother-local mandatory rules and index
-│   ├── workflows/                  Mother-local procedures
-│   └── skills/                      Mother-local capability folders with SKILL.md
+│   └── skills/                      Mother-local procedure and capability packages
+│       ├── <skill>/                 Self-organized skill package
+│       │   ├── SKILL.md             Trigger and instructions
+│       │   └── ...                  Optional scripts, tests, references, or assets
+│       └── INDEX.md                 Skill catalog
 ├── AGENTS.md                        Generated mother instructions
 └── README.md                        This entrypoint
 ```
@@ -354,7 +356,7 @@ When changing agent instructions:
 
 1. put consumer-shared text in `.ai/templates/project/AGENTS.md`;
 2. put mother-only text in `.ai/templates/mother-AGENTS.extensions.md`;
-3. run `python scripts/generate_mother_agents.py`;
+3. run `nix shell nixpkgs#python3 --command python3 .ai/skills/20261102_2005_agents-parity/scripts/generate_mother_agents.py`;
 4. run it again with `--check`;
 5. verify that private mother content did not leak into the consumer template.
 
@@ -362,9 +364,10 @@ When changing agent instructions:
 
 ```bash
 nix shell nixpkgs#python3 --command python3 scripts/test_install.py
-nix shell nixpkgs#python3 --command python3 scripts/test_finish_worktree.py
-nix shell nixpkgs#python3 --command python3 scripts/test_powershell_wrappers.py
-nix shell nixpkgs#python3 --command python3 scripts/generate_mother_agents.py --check
+nix shell nixpkgs#python3 --command python3 .ai/skills/20261102_2005_agents-parity/tests/test_generate_mother_agents.py
+nix shell nixpkgs#python3 --command python3 .ai/skills/20261102_2321_finish-completed-worktree/tests/test_finish_worktree.py
+nix shell nixpkgs#python3 --command python3 .ai/skills/20261102_2239_powershell-wrapper-validation/scripts/test_powershell_wrappers.py
+nix shell nixpkgs#python3 --command python3 .ai/skills/20261102_2005_agents-parity/scripts/generate_mother_agents.py --check
 bash -n scripts/install.sh scripts/copy-install.sh
 git diff --check
 ```
@@ -383,18 +386,18 @@ create → implement → test → choose/authorize delivery → close task → i
 From the clean `main` checkout, validate first:
 
 ```bash
-nix shell nixpkgs#python3 --command python3 scripts/finish-worktree.py \
+nix shell nixpkgs#python3 --command python3 .ai/skills/20261102_2321_finish-completed-worktree/scripts/finish-worktree.py \
   .git-worktrees/<worktree-name>
 ```
 
 Then apply only if it passes:
 
 ```bash
-nix shell nixpkgs#python3 --command python3 scripts/finish-worktree.py \
+nix shell nixpkgs#python3 --command python3 .ai/skills/20261102_2321_finish-completed-worktree/scripts/finish-worktree.py \
   .git-worktrees/<worktree-name> --apply
 ```
 
-The helper refuses a current, dirty, active, detached, or unmerged worktree. It uses neither `git worktree remove --force` nor `git branch -D`. See [`20261102_2321_finish-completed-worktree.md`](.ai/workflows/20261102_2321_finish-completed-worktree.md).
+The helper refuses a current, dirty, active, detached, or unmerged worktree. It uses neither `git worktree remove --force` nor `git branch -D`. See the [worktree cleanup skill](.ai/skills/20261102_2321_finish-completed-worktree/SKILL.md).
 
 ## Windows and NixOS boundaries
 
@@ -406,13 +409,14 @@ Native Windows validation is still required for NTFS symlink permissions, `cmd.e
 
 - [`global/INDEX.md`](global/INDEX.md) — optional reusable personal agent context;
 - [`.ai/rules/INDEX.md`](.ai/rules/INDEX.md) — GAMK-only maintenance rules;
+- [`.ai/skills/INDEX.md`](.ai/skills/INDEX.md) — catalog of mother-local procedure and capability packages;
+- [`.ai/decisions/20261207_0941_skills-own-procedures.md`](.ai/decisions/20261207_0941_skills-own-procedures.md) — why skills now contain reusable procedures;
 - [`.ai/wiki/INDEX.md`](.ai/wiki/INDEX.md) — wiki page catalog and navigation entrypoint;
 - [`gamk.md`](.ai/wiki/gamk.md) — architecture and operations;
-- [`20261102_2200_update-agent-instructions.md`](.ai/workflows/20261102_2200_update-agent-instructions.md) — generated instruction workflow;
-- [`20261102_2321_finish-completed-worktree.md`](.ai/workflows/20261102_2321_finish-completed-worktree.md) — completed-worktree lifecycle;
 - [`20261102_2005_agents-parity/SKILL.md`](.ai/skills/20261102_2005_agents-parity/SKILL.md) — shared/mother instruction parity;
 - [`20261102_2005_structural-upgrade/SKILL.md`](.ai/skills/20261102_2005_structural-upgrade/SKILL.md) — deliberate consumer upgrades;
-- [`20261102_2239_powershell-wrapper-validation/SKILL.md`](.ai/skills/20261102_2239_powershell-wrapper-validation/SKILL.md) — NixOS PowerShell validation.
+- [`20261102_2239_powershell-wrapper-validation/SKILL.md`](.ai/skills/20261102_2239_powershell-wrapper-validation/SKILL.md) — NixOS PowerShell validation and its local runner;
+- [`20261102_2321_finish-completed-worktree/SKILL.md`](.ai/skills/20261102_2321_finish-completed-worktree/SKILL.md) — safe worktree cleanup and its local helper/tests.
 
 ## In short
 
