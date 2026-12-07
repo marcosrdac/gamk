@@ -4,9 +4,9 @@ branch: feat/merge-workflows-into-skills
 worktree: .git-worktrees/merge-workflows-into-skills
 origin: user conversation
 objective: Consolidate GAMK repeatable procedures into applicable skill packages and remove workflows as a separate installed category.
-summary: Combined the skills and root work/forms changes as schema 7, rebased onto main, resolved conflicts, and passed all suites; task closed immediately before authorized integration.
+summary: Combined the skills and root work/forms changes as schema 7, passed all suites, fast-forwarded main, and safely removed the feature worktree and merged branch.
 next_action: none
-updated: 2026-12-07_10:18
+updated: 2026-12-07_10:21
 progress:
   completed: 10
   total: 10
@@ -17,11 +17,12 @@ related_work:
   - .ai/logs/20261207_0941_merge-workflows-into-skills.md
   - .ai/logs/20261207_0958_skills-own-procedures-implemented.md
   - .ai/logs/20261207_1016_rebased-schema7-workflows-into-skills.md
+  - .ai/logs/20261207_1021_integrate-schema7-skill-packages.md
 ---
 
 # Consolidate workflows into skills
 
-> **Status:** `done` · **Updated:** `2026-12-07_10:18` · **Progress:** `10/10`
+> **Status:** `done` · **Updated:** `2026-12-07_10:21` · **Progress:** `10/10`
 
 ## Overview
 
@@ -29,11 +30,11 @@ related_work:
 
 **Motivation:** The separate workflows and skills categories make agents discover and reconcile overlapping material. Skills already have package directories capable of holding complete procedures and supporting assets.
 
-**Current state:** The feature branch is rebased on `main` commit `a5487cd` at `09e014e`. Conflict resolution preserves root-level work/forms and consolidates procedures into skills under schema 7. Installer, generator, cleanup-helper, and PowerShell suites all pass on the combined tree. The task is closed immediately before its user-authorized integration into `main`.
+**Current state:** Schema 7 is integrated into clean `main` at `c179631`. The feature worktree and merged branch were removed after the cleanup helper's dry run passed. Installer, generator, cleanup-helper, and PowerShell suites passed before integration.
 
-**Next action:** None. The fast-forward and cleanup are the immediate delivery handoff following this closure.
+**Next action:** None.
 
-**Attention required:** None. The user authorized direct integration into `main`; no push or PR was requested. If integration fails, reopen this task and record the blocker.
+**Attention required:** None. The user authorized direct integration into `main`; no push or PR was requested.
 
 ## Work checklist
 
@@ -126,6 +127,13 @@ related_work:
 
 ## Activity log
 
+### 2026-12-07 — Integrated and cleaned up
+
+- **Work:** Fast-forwarded `main` to `c179631`. The cleanup skill's dry run passed, then its helper removed `.git-worktrees/merge-workflows-into-skills`, deleted the merged branch, and pruned worktree records.
+- **Result:** Schema 7 and the consolidated skill packages are on `main`; the worktree and feature branch are removed. The unrelated `wiki-index-routing` worktree remains untouched. No push or PR was performed.
+- **Evidence:** `git status --short --branch` showed a clean `main`; `git branch --merged main` and `git worktree list` confirmed the feature branch/worktree were removed after integration.
+- **Remaining:** None.
+
 ### 2026-12-07 — Rebased and validated combined schema 7
 
 - **Work:** Rebased onto `main` commit `a5487cd`. Preserved its root-level work/forms structure and cleanup checks while consolidating workflows into skills. Resolved overlapping instruction, installer, test, README, and wiki changes. Assigned schema 7 because both independent changes had used schema 6 and recorded that resolution.
@@ -161,5 +169,6 @@ related_work:
 - `.ai/logs/20261207_0941_merge-workflows-into-skills.md`
 - `.ai/logs/20261207_0958_skills-own-procedures-implemented.md`
 - `.ai/logs/20261207_1016_rebased-schema7-workflows-into-skills.md`
+- `.ai/logs/20261207_1021_integrate-schema7-skill-packages.md`
 - `.ai/decisions/20261205_1229_skills-as-folders.md`
 - `.ai/skills/20261102_2005_structural-upgrade/SKILL.md`
