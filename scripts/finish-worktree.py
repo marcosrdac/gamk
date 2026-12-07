@@ -50,13 +50,19 @@ def registered_worktrees(root: Path) -> set[Path]:
 
 
 def active_task_files(target: Path) -> list[Path]:
-    doing = target / ".ai/work/doing"
-    if not doing.is_dir():
+    work = target / ".ai/work"
+    if not work.is_dir():
         return []
-    return sorted(
-        path for path in doing.rglob("*")
-        if path.is_file() and path.name != ".gitkeep"
-    )
+    tasks = {path for path in work.glob("*.md") if path.is_file()}
+    # Keep cleanup safe for worktrees created before schema 6 moved active
+    # tasks out of the legacy doing/ directory.
+    legacy_doing = work / "doing"
+    if legacy_doing.is_dir():
+        tasks.update(
+            path for path in legacy_doing.rglob("*")
+            if path.is_file() and path.name != ".gitkeep"
+        )
+    return sorted(tasks)
 
 
 def target_path(root: Path, requested: Path) -> Path:
@@ -101,7 +107,7 @@ def validate(root: Path, target: Path) -> tuple[str, list[str]]:
         tasks = active_task_files(target)
         if tasks:
             issues.append(
-                "target still has active tasks: "
+                "target still has active or paused tasks under .ai/work/: "
                 + ", ".join(str(path.relative_to(target)) for path in tasks)
             )
 

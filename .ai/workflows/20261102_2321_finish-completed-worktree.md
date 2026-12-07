@@ -10,7 +10,7 @@ The target worktree is removable only when all of these are true:
 - the target is registered under `.git-worktrees/`;
 - the target branch has been fast-forwarded or merged into `main`;
 - the target Git status is clean, including untracked files;
-- `.ai/work/doing/` contains no active task files;
+- `.ai/work/` contains no Markdown task files directly in its root (active or paused tasks);
 - the target is not the main worktree and is not detached.
 
 The cleanup script never uses `git worktree remove --force` and never uses `git branch -D`.

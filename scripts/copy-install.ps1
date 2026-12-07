@@ -31,9 +31,9 @@ foreach ($relative in @('.cursor/rules', '.github/instructions', '.cline/rules',
 $directories = @(
     # `skills` is only the container here. Project-owned skill packages are
     # added separately as `.ai/skills/<slug>/SKILL.md`, never as loose files.
-    'decisions', 'forms/creating', 'forms/pending', 'forms/answered',
+    'decisions', 'forms', 'forms/answered',
     'analyses/closed/done', 'analyses/closed/wontdo',
-    'logs', 'rules', 'skills', 'templates', 'wiki', 'work/doing', 'work/next',
+    'logs', 'rules', 'skills', 'templates', 'wiki', 'work', 'work/next',
     'work/pool/backlog', 'work/pool/blocked', 'work/pool/ideas',
     'work/closed/done', 'work/closed/wontdo', 'workflows'
 )

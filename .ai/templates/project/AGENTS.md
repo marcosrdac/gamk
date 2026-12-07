@@ -16,18 +16,28 @@ If this file is in your context, you have already received the repository's root
 - Preserve branch, worktree, current task, progress, and next action in every context handoff or compaction.
 - Before merging, verify completion, tests, and the work-state requirements below.
 
+### Parallel worktree independence
+
+Each task owns its own branch and worktree. Worktrees provide parallel isolation; they do not create a shared lock or make one agent wait for another.
+
+- Continue implementation, validation, and authorized delivery in your own worktree even when other worktrees are active, dirty, or editing overlapping paths.
+- Do not modify, reuse, or clean another task's worktree. Do not wait for its owner or ask the user to coordinate solely because branches share a base or touch the same files.
+- Commit and integrate your branch independently through the repository's approved Git workflow. If the base branch advanced, use normal merge/rebase operations and resolve conflicts while preserving both branches' intended changes.
+- Ask the user only when a conflict exposes a genuine scope, behavior, or policy choice that cannot be resolved from existing instructions and decisions.
+- Other worktrees do not need to be clean, merged, or removed before you integrate or clean up your own. Apply the worktree lifecycle checks only to your task and target worktree.
+
 ### Worktree lifecycle
 
 A dedicated worktree is temporary execution space, not permanent project inventory. After implementation and verification pass and the user has chosen or authorized the delivery route, complete the following as one uninterrupted handoff. If integration fails, reopen or checkpoint the task instead of claiming delivery.
 
-1. Immediately before direct integration, close the task: move it to `work/closed/done/` or `work/closed/wontdo/`, leaving `work/doing/` empty as required by the Git invariant.
+1. Immediately before direct integration, close the task: move it to `work/closed/done/` or `work/closed/wontdo/`, leaving no task files directly in `work/` as required by the Git invariant.
 2. Integrate the branch into the project's approved base branch.
 3. From a different clean checkout of that base branch, confirm all of the following before cleanup:
    - the current checkout is the approved base branch;
    - the target is a registered worktree below `.git-worktrees/`;
    - the target branch is already merged into the base branch;
    - the target has no uncommitted or untracked files;
-   - the target's `.ai/work/doing/` has no active task files; and
+   - the target's `.ai/work/` root has no active or paused task files; and
    - the target is not the main worktree or a detached checkout.
 4. From that base checkout, remove the completed worktree with `git worktree remove <path>` and delete only its already-merged branch with `git branch -d <branch>`.
 5. Run `git worktree prune` to clear stale administrative records.
@@ -47,7 +57,7 @@ Never remove the current worktree, a dirty worktree, or an unmerged branch. Neve
 A verified implementation in an isolated branch/worktree is an intermediate state, not a delivered result. A task is complete only when its implementation is verified and its delivery boundary is satisfied: integrated into the approved base branch, submitted through the project's required PR/review flow, released, or explicitly left isolated at the user's request.
 
 - Before ending a change or build task, inspect the applicable workflows and current Git state for the expected delivery path: direct integration, `dev`/`main`, pull request, review, push, release, or worktree cleanup.
-- If the delivery path is already explicit and authorized, continue through the safe project workflow. If it is not explicit, keep the task in `work/doing/`, report exactly what is ready and what remains, and proactively ask whether to continue through the appropriate integration, PR, release, or cleanup steps.
+- If the delivery path is already explicit and authorized, continue through the safe project workflow. If it is not explicit, keep the task directly in `work/`, report exactly what is ready and what remains, and proactively ask whether to continue through the appropriate integration, PR, release, or cleanup steps.
 - A request to diagnose, review, explain, or propose does not authorize implementation or delivery. A request to fix or build authorizes the in-scope implementation and verification, but it does not silently authorize a merge, push, PR, release, external message, or other consequential handoff that the user has not chosen.
 - Do not describe an isolated implementation as “concluído”, “resolvido” or “entregue”. Use language such as “implementação verificada no worktree `<path>`; aguardando destino de entrega” until the delivery boundary is satisfied.
 - If the user explicitly chooses to leave the result isolated, record that boundary in the task and final response; only then may the task be closed without integration or cleanup.
@@ -57,8 +67,8 @@ A verified implementation in an isolated branch/worktree is an intermediate stat
 ```text
 .ai/
 ├── work/             # Tasks, priorities, execution state
-│   ├── doing/
-│   ├── next/
+│   ├── <ORDER>_<YYYYMMDD>_<HHMM>_<slug>.md  # Active or paused task
+│   ├── next/          # Planned tasks
 │   ├── pool/
 │   │   ├── blocked/
 │   │   ├── backlog/
@@ -83,9 +93,8 @@ A verified implementation in an isolated branch/worktree is an intermediate stat
 ├── decisions/        # Significant decisions and rationale
 │   └── YYYYMMDD_HHMM_slug.md
 ├── forms/            # Structured asynchronous user decisions
-│   ├── creating/
-│   ├── pending/
-│   └── answered/
+│   ├── YYYYMMDD_HHMM_<slug>.md  # Creating or pending; YAML status distinguishes them
+│   └── answered/      # Completed forms
 ├── global/           # Optional shared context (directory or local symlink)
 ├── rules/            # Mandatory context-specific instructions
 ├── workflows/        # Repeatable operational procedures
@@ -110,7 +119,7 @@ A verified implementation in an isolated branch/worktree is an intermediate stat
 
 ### Naming and ordering
 
-- `work/doing/`, `work/next/`: `<ORDER>_<YYYYMMDD>_<HHMM>_<slug>.md`
+- `work/` (root active tasks), `work/next/`: `<ORDER>_<YYYYMMDD>_<HHMM>_<slug>.md`
 - Other work directories: `<YYYYMMDD>_<HHMM>_<slug>.md`
 - Timestamp = original creation time; immutable across moves.
 - `ORDER` = ascending execution precedence, independent per directory.
@@ -140,7 +149,7 @@ related_work: []
 ---
 ```
 
-The directory is the lifecycle authority. In `doing/`, use `status: active | paused`; in `next/`, use `status: planned`; in `pool/backlog/`, `pool/ideas/`, and `pool/blocked/`, use `status: backlog`, `idea`, or `blocked`; and in `closed/`, use `status: done | wontdo`. For interruptions, record `paused_at` and `pause_reason`. For blockers, record `blocked_at`, `blocked_reason`, `unblock_condition`, and `previous_state`.
+The location is the lifecycle authority. Direct task files in `work/` use `status: active | paused`; files in `next/` use `status: planned`; files in `pool/backlog/`, `pool/ideas/`, and `pool/blocked/` use `status: backlog`, `idea`, or `blocked`; and files in `closed/` use `status: done | wontdo`. For interruptions, record `paused_at` and `pause_reason`. For blockers, record `blocked_at`, `blocked_reason`, `unblock_condition`, and `previous_state`.
 
 Reference associated analyses, forms, decisions, wiki pages, and logs. Use the timestamp and slug (without `ORDER`) as stable task references.
 
@@ -163,17 +172,17 @@ Reference associated analyses, forms, decisions, wiki pages, and logs. Use the t
 
 ### Execution protocol
 
-1. **Inspect `doing/` first.** Read task documents by ascending `ORDER`, reconstruct their context, and continue the active task unless the user's objective overrides it. If none is active, resume the lowest-order paused task. At most one task should be active per worktree.
+1. **Inspect Markdown task files directly in `work/` first.** Read them by ascending `ORDER`, reconstruct their context, and continue the active task unless the user's objective overrides it. If none is active, resume the lowest-order paused task. At most one task should be active per worktree.
 2. **Completion:** follow the delivery handoff rules in Workspace Isolation before closing a task.
-3. **Interruption:** checkpoint progress and next action, set `status: paused`, record reason/time, and insert the new active task ahead using a lower available `ORDER`. Preserve relative ordering. This supports last-paused-first-resumed by default.
-4. **External blocker:** record dependency, unblock condition, and checkpoint; move to `pool/blocked/`. When resolved, return to `doing/` or `next/` according to context.
-5. **Empty `doing/`:** promote the lowest-order task from `next/` to `doing/` as `010_...`, mark active, and execute.
-6. **Both empty:** inspect `pool/backlog/` (concrete demands) and `pool/ideas/` (exploratory proposals); recommend candidates for `next/`. Do not promote without authorization.
+3. **Interruption:** checkpoint progress and next action, set `status: paused`, record reason/time, and insert the new active task directly in `work/` ahead using a lower available `ORDER`. Preserve relative ordering. This supports last-paused-first-resumed by default.
+4. **External blocker:** record dependency, unblock condition, and checkpoint; move to `pool/blocked/`. When resolved, return directly to `work/` or to `next/` according to context.
+5. **No task files in the `work/` root:** promote the lowest-order task from `next/` directly to `work/` as `010_...`, mark active, and execute.
+6. **Root and `next/` empty:** inspect `pool/backlog/` (concrete demands) and `pool/ideas/` (exploratory proposals); recommend candidates for `next/`. Do not promote without authorization.
 7. **Abandonment:** record the reason and move to `closed/wontdo/`.
 
 `next/` typically contains 0–5 tasks. Prefer finishing paused work before starting new tasks. Explicit user objectives override default scheduling, but never justify losing execution context.
 
-**Git invariant:** `.ai/work/doing/` must be empty before merging a work branch into `dev`/`main`. Never move unfinished tasks merely to bypass this rule. Resolve partial changes from blocked or abandoned work before integration.
+**Git invariant:** `.ai/work/` must contain no task Markdown files directly in its root before merging a work branch into `dev`/`main`. Such files represent active or paused work. Close only the task whose delivery is being integrated by moving it to the appropriate `closed/` directory; never move unfinished work merely to bypass this rule. Resolve partial changes from blocked or abandoned work before integration.
 
 ## 4. Logs
 
@@ -275,9 +284,11 @@ Forms enable **asynchronous, multi-question user decision-making without repeate
 
 Lifecycle:
 
-`creating/ → pending/ → answered/`
+`forms/<form>.md (status: creating) → forms/<form>.md (status: pending) → forms/answered/<form>.md (status: answered)`
 
 Files: `<YYYYMMDD>_<HHMM>_<slug>.md`
+
+The `forms/` root contains every form being created or awaiting user input as a Markdown file. Do not create `creating/` or `pending/` subdirectories. Root forms must declare `status: creating` or `status: pending`; YAML `status` is authoritative for distinguishing these two states. Answered forms declare `status: answered` and live in `answered/`.
 
 ### Creating
 
@@ -307,11 +318,11 @@ Avoid fragmented questions, unnecessary back-and-forth, or requiring the user to
 
 ### Pending and answered
 
-- When the form is complete and ready for user input, move it from `creating/` to `pending/`.
+- When the form is complete and ready for user input, change its YAML status from `creating` to `pending`; keep the file at the root of `forms/`.
 - **Immediately tell the user that the form is ready, provide its location, and explicitly request that they answer it.**
 - The user may answer asynchronously, incrementally, and only as extensively as desired.
-- Keep the form in `pending/` until the user indicates that they have finished; never equate unanswered questions with rejection or implicit choices.
-- When finished, preserve all responses and move the form to `answered/`.
+- Keep the pending form at the root of `forms/` until the user indicates that they have finished; never equate unanswered questions with rejection or implicit choices.
+- When finished, preserve all responses, set status to `answered`, and move the file to `forms/answered/`.
 - Resume related work, record significant confirmed decisions in `decisions/`, and update the wiki when appropriate.
 
 A pending form may remain pending indefinitely without blocking unrelated work. Its originating task may be completed or blocked according to its actual completion criteria.

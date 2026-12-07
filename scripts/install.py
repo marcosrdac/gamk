@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Sequence
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 PROJECT_NAME = "GAMK"
 PROJECT_SLUG = "gamk"
 SOURCE_MANIFEST_FORMAT = "gamk-source"
@@ -22,11 +22,11 @@ LEGACY_CONSUMER_MANIFEST_FORMAT = "git-ai-global-consumer"
 LEGACY_REPOSITORY_NAME = "git-ai-global"
 MANIFEST = Path(".ai/global-manifest.json")
 PROJECT_DIRECTORIES = (
-    "decisions", "forms/creating", "forms/pending", "forms/answered",
+    "decisions", "forms", "forms/answered",
     "analyses/closed/done", "analyses/closed/wontdo",
     # The installer creates the skills container; project-owned skill packages
     # are intentionally not generated from mother-local skills.
-    "logs", "rules", "skills", "templates", "wiki", "work/doing", "work/next",
+    "logs", "rules", "skills", "templates", "wiki", "work", "work/next",
     "work/pool/backlog", "work/pool/blocked", "work/pool/ideas",
     "work/closed/done", "work/closed/wontdo", "workflows",
 )
@@ -347,6 +347,13 @@ Skills-layout migration:
 - For schema 4, preserve `skills/INDEX.md`, then move each loose project-local skill Markdown file into a same-named directory with the file renamed to `SKILL.md`; keep any supporting material inside that skill directory.
 - Every migrated or newly created skill directory must contain `SKILL.md` at its root; keep references, scripts, assets, and other supporting material inside that directory, and keep `skills/INDEX.md` synchronized.
 - Do not rewrite existing skills or provenance automatically; update the consumer schema only after the approved migration is complete.
+
+Work-and-forms layout migration (schema 5 to 6):
+- Active or paused work items now live as Markdown files directly in `work/`; `work/next/`, `work/pool/`, and `work/closed/` keep their existing roles.
+- Move each Markdown file from `work/doing/` to `work/`, preserving its filename, YAML, Markdown body, timestamp, and ordering prefix. If a destination filename already exists, compare and reconcile the two records deliberately; never overwrite either one automatically.
+- Creating and pending forms now live directly in `forms/`, distinguished by their YAML `status`; only answered forms remain in `forms/answered/`.
+- Move each Markdown file from `forms/creating/` and `forms/pending/` to `forms/`, preserving its content and filename and confirming/setting `status: creating` or `status: pending` to match its former location. Resolve filename collisions deliberately without overwriting either form.
+- Do not delete legacy directories unless they are empty after review. Preserve unrelated files and update consumer provenance only after the approved migration is complete.
 
 Preserve project instructions, current behavior, and legacy material. Integrate an existing root AGENTS.md responsibly; do not replace it wholesale. Explain structural changes and tradeoffs, identify legacy content requiring reconstruction, and ask the user before consequential or uncertain edits. Do not delete residual files merely to match the template.
 

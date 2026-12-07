@@ -22,9 +22,9 @@ class FinishWorktreeTests(unittest.TestCase):
         self.git("init", "--quiet", "-b", "main", str(self.root))
         self.git("-C", str(self.root), "config", "user.name", "GAMK test")
         self.git("-C", str(self.root), "config", "user.email", "gamk-test@example.invalid")
-        doing = self.root / ".ai/work/doing"
-        doing.mkdir(parents=True)
-        (doing / ".gitkeep").write_text("", encoding="utf-8")
+        work = self.root / ".ai/work"
+        work.mkdir(parents=True)
+        (work / ".gitkeep").write_text("", encoding="utf-8")
         (self.root / "README.md").write_text("test\n", encoding="utf-8")
         self.git("-C", str(self.root), "add", ".")
         self.git("-C", str(self.root), "commit", "--quiet", "-m", "initial")
@@ -72,18 +72,24 @@ class FinishWorktreeTests(unittest.TestCase):
         self.assertTrue(self.target.is_dir())
 
     def test_active_task_is_refused_even_when_ignored(self):
-        active = self.target / ".ai/work/doing/010_active.md"
+        active = self.target / ".ai/work/010_active.md"
         active.write_text("active\n", encoding="utf-8")
+        legacy_active = self.target / ".ai/work/doing/020_legacy-active.md"
+        legacy_active.parent.mkdir()
+        legacy_active.write_text("active legacy task\n", encoding="utf-8")
         exclude_path = Path(
             self.git("-C", str(self.target), "rev-parse", "--git-path", "info/exclude").stdout.strip()
         )
         exclude = exclude_path if exclude_path.is_absolute() else self.target / exclude_path
-        exclude.write_text(".ai/work/doing/010_active.md\n", encoding="utf-8")
+        exclude.write_text(
+            ".ai/work/010_active.md\n.ai/work/doing/020_legacy-active.md\n",
+            encoding="utf-8",
+        )
 
         result = self.run_cleanup(str(self.target), "--apply")
 
         self.assertEqual(result.returncode, 2)
-        self.assertIn("target still has active tasks", result.stderr)
+        self.assertIn("target still has active or paused tasks under .ai/work/", result.stderr)
         self.assertTrue(self.target.is_dir())
 
     def test_apply_removes_clean_worktree_and_merged_branch(self):

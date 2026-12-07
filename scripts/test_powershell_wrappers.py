@@ -145,8 +145,14 @@ def main() -> int:
         copied = run_pwsh("-File", copy_wrapper, copy_target)
         if not (copy_target / "AGENTS.md").is_file():
             raise AssertionError("copy install did not copy AGENTS.md")
-        if not (copy_target / ".ai" / "work" / "doing").is_dir():
+        if not (copy_target / ".ai" / "work").is_dir():
             raise AssertionError("copy install did not create the work directory")
+        if (copy_target / ".ai" / "work" / "doing").exists():
+            raise AssertionError("copy install created the obsolete doing directory")
+        if not (copy_target / ".ai" / "forms" / "answered").is_dir():
+            raise AssertionError("copy install did not create the answered forms archive")
+        if (copy_target / ".ai" / "forms" / "creating").exists() or (copy_target / ".ai" / "forms" / "pending").exists():
+            raise AssertionError("copy install created an obsolete forms state directory")
         if not (copy_target / ".ai" / "templates" / "work-item.md").is_file():
             raise AssertionError("copy install did not copy work-item.md")
         if (copy_target / ".ai" / "global-manifest.json").exists():

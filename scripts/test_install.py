@@ -73,6 +73,9 @@ class InstallerTests(unittest.TestCase):
         self.assertIn("Treat `skills/` as a container of skill directories", result.stdout)
         self.assertIn("move each loose project-local skill Markdown file", result.stdout)
         self.assertIn("Every migrated or newly created skill directory must contain `SKILL.md`", result.stdout)
+        self.assertIn("Work-and-forms layout migration (schema 5 to 6):", result.stdout)
+        self.assertIn("Move each Markdown file from `work/doing/` to `work/`", result.stdout)
+        self.assertIn("Creating and pending forms now live directly in `forms/`", result.stdout)
 
     def test_root_and_consumer_agents_are_aligned(self):
         root = (REPOSITORY / "AGENTS.md").read_text(encoding="utf-8")
@@ -89,13 +92,13 @@ class InstallerTests(unittest.TestCase):
             "Never remove the current worktree, a dirty worktree, or an unmerged branch.",
             "explicit task instructions take precedence over project instructions",
             "**Discovery:** Treat `.ai/` as the repository's persistent memory.",
-            "Every analysis, form creation, documentation change, or other substantive activity must be tracked by a work task.",
+            "Every activity must be tracked in `.ai/work/`.",
             "**Project instructions:** At startup, discover applicable project rules in `.ai/rules/`",
-            "`wiki/INDEX.md` is the required navigation entrypoint whenever the wiki contains pages.",
-            "update `wiki/INDEX.md` in the same change",
+            "`wiki/INDEX.md` is the global entrypoint",
+            "update its owning index in the same change",
             "Each analysis is a directory named `YYYYMMDD_HHMM_<slug>/`",
             "Active or paused analyses live directly under `analyses/`",
-            "move as whole directories to `closed/done/` or `closed/wontdo/`",
+            "move the entire analysis directory to `closed/done/` or `closed/wontdo/`",
             "`decisions/` is intentionally flat",
             "every decision is one Markdown file directly under this directory",
             "`skills/` is a container of skill directories",
@@ -131,7 +134,9 @@ class InstallerTests(unittest.TestCase):
             for contract in (
                 "A task is complete only when its implementation is verified and its delivery boundary is satisfied",
                 "If the delivery path is already explicit and authorized, continue through the safe project workflow.",
-                "If it is not explicit, keep the task in `work/doing/`",
+                "If it is not explicit, keep the task directly in `work/`",
+                "Inspect Markdown task files directly in `work/` first.",
+                "Do not create `creating/` or `pending/` subdirectories.",
                 "A request to fix or build authorizes the in-scope implementation and verification",
                 "If the user explicitly chooses to leave the result isolated",
             ):
@@ -147,8 +152,23 @@ class InstallerTests(unittest.TestCase):
             tree = text.split("```text\n.ai/\n", 1)[1].split("```", 1)[0]
             analyses = tree.split("├── analyses/", 1)[1].split("├── decisions/", 1)[0]
             decisions = tree.split("├── decisions/", 1)[1].split("├── forms/", 1)[0]
+            forms = tree.split("├── forms/", 1)[1].split("├── global/", 1)[0]
+            work = tree.split("├── work/", 1)[1].split("├── logs/", 1)[0]
             skills = tree.split("├── skills/", 1)[1].split("└── templates/", 1)[0]
             templates = tree.split("└── templates/", 1)[1]
+
+            with self.subTest(path=path, section="work"):
+                self.assertIn("<ORDER>_<YYYYMMDD>_<HHMM>_<slug>.md", work)
+                self.assertIn("next/", work)
+                self.assertIn("pool/", work)
+                self.assertIn("closed/", work)
+                self.assertNotIn("doing/", work)
+            with self.subTest(path=path, section="forms"):
+                self.assertIn("YYYYMMDD_HHMM_<slug>.md", forms)
+                self.assertIn("YAML status distinguishes them", forms)
+                self.assertIn("answered/", forms)
+                self.assertNotIn("creating/", forms)
+                self.assertNotIn("pending/", forms)
 
             with self.subTest(path=path, section="analyses"):
                 for line in (
@@ -278,16 +298,21 @@ class InstallerTests(unittest.TestCase):
         self.assertNotIn("finish-worktree.py", text)
         self.assertNotIn("GAMK", text)
         self.assertIn("optional `.ai/global/rules/`", text)
-        self.assertIn("optional `.ai/global/skills/`", text)
+        self.assertIn("Global skills remain indexed by `.ai/global/INDEX.md`", text)
+        self.assertIn("attempt to read `.ai/global/INDEX.md` directly", text)
         self.assertNotIn("canonical source repository may maintain a local index", text)
 
     def test_worktree_cleanup_is_shared_and_tool_independent(self):
         text = (REPOSITORY / ".ai" / "templates" / "project" / "AGENTS.md").read_text(encoding="utf-8")
         for shared_contract in (
             "A dedicated worktree is temporary execution space, not permanent project inventory.",
+            "Worktrees provide parallel isolation; they do not create a shared lock or make one agent wait for another.",
+            "Do not wait for its owner or ask the user to coordinate solely because branches share a base or touch the same files.",
+            "Commit and integrate your branch independently through the repository's approved Git workflow.",
+            "Other worktrees do not need to be clean, merged, or removed before you integrate or clean up your own.",
             "the target branch is already merged into the base branch",
             "the target has no uncommitted or untracked files",
-            "the target's `.ai/work/doing/` has no active task files",
+            "the target's `.ai/work/` root has no active or paused task files",
             "git worktree remove .git-worktrees/<worktree-name>",
             "git branch -d <branch>",
             "git worktree prune",
@@ -383,7 +408,12 @@ class InstallerTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue((root / "AGENTS.md").is_file())
-        self.assertTrue((root / ".ai" / "work" / "doing").is_dir())
+        self.assertTrue((root / ".ai" / "work").is_dir())
+        self.assertFalse((root / ".ai" / "work" / "doing").exists())
+        self.assertTrue((root / ".ai" / "forms").is_dir())
+        self.assertTrue((root / ".ai" / "forms" / "answered").is_dir())
+        self.assertFalse((root / ".ai" / "forms" / "creating").exists())
+        self.assertFalse((root / ".ai" / "forms" / "pending").exists())
         self.assertTrue((root / ".ai" / "analyses").is_dir())
         self.assertTrue((root / ".ai" / "analyses" / "closed" / "done").is_dir())
         self.assertTrue((root / ".ai" / "analyses" / "closed" / "wontdo").is_dir())
@@ -410,8 +440,14 @@ class InstallerTests(unittest.TestCase):
         )
         self.assertIn("ignore `.ai/global`", result.stdout)
 
-    def test_analysis_structure_contract_has_root_active_and_closed_states(self):
-        self.assertEqual(install.SCHEMA_VERSION, 5)
+    def test_schema_6_layout_has_root_active_work_and_forms(self):
+        self.assertEqual(install.SCHEMA_VERSION, 6)
+        self.assertIn("work", install.PROJECT_DIRECTORIES)
+        self.assertIn("forms", install.PROJECT_DIRECTORIES)
+        self.assertIn("forms/answered", install.PROJECT_DIRECTORIES)
+        self.assertNotIn("work/doing", install.PROJECT_DIRECTORIES)
+        self.assertNotIn("forms/creating", install.PROJECT_DIRECTORIES)
+        self.assertNotIn("forms/pending", install.PROJECT_DIRECTORIES)
         self.assertIn("analyses/closed/done", install.PROJECT_DIRECTORIES)
         self.assertIn("analyses/closed/wontdo", install.PROJECT_DIRECTORIES)
         self.assertNotIn("analyses/doing", install.PROJECT_DIRECTORIES)
@@ -849,7 +885,11 @@ class InstallerTests(unittest.TestCase):
         )
         self.assertEqual(copied.returncode, 0, copied.stderr)
         self.assertTrue((root / "AGENTS.md").is_file())
-        self.assertTrue((root / ".ai" / "work" / "doing").is_dir())
+        self.assertTrue((root / ".ai" / "work").is_dir())
+        self.assertFalse((root / ".ai" / "work" / "doing").exists())
+        self.assertTrue((root / ".ai" / "forms" / "answered").is_dir())
+        self.assertFalse((root / ".ai" / "forms" / "creating").exists())
+        self.assertFalse((root / ".ai" / "forms" / "pending").exists())
         self.assertTrue((root / ".ai" / "templates" / "work-item.md").is_file())
         self.assertFalse((root / ".ai" / "global-manifest.json").exists())
 

@@ -163,7 +163,7 @@ The installed `AGENTS.md` gives the agent the startup contract. In broad terms, 
 
 1. discover the project's applicable rules, then follow relevant workflows and consult useful skills;
 2. attempt to read `.ai/global/INDEX.md` directly, then load only relevant non-empty global categories;
-3. inspect `.ai/work/doing/` before starting new work;
+3. inspect Markdown task files directly in `.ai/work/` before starting new work;
 4. preserve continuity in tasks, logs, wiki, analyses, decisions, and forms;
 5. follow the project's instructions before optional global defaults;
 6. ask before consequential migrations or destructive changes;
@@ -171,12 +171,12 @@ The installed `AGENTS.md` gives the agent the startup contract. In broad terms, 
 
 The directories have distinct jobs:
 
-- `work/` is the execution queue: active, next, backlog, blocked, done, and abandoned work;
+- `work/` is the execution queue: active and paused task files are directly in its root; planned tasks, pools, and closed work remain grouped in `next/`, `pool/`, and `closed/`;
 - `logs/` is the chronological project journal;
 - `wiki/` is the current, consolidated project knowledge; `wiki/INDEX.md` catalogs and routes its pages;
 - `analyses/` stores substantial research with evidence and conclusions; active analysis folders are direct children, while completed or abandoned folders live under `closed/done/` or `closed/wontdo/`;
 - `decisions/` stores durable commitments and trade-offs as flat Markdown files directly in that directory; superseded decisions remain side by side and are marked in their content;
-- `forms/` stores structured, asynchronous user decisions;
+- `forms/` stores structured, asynchronous user decisions: creating and pending forms are direct files in its root, and answered forms are archived in `answered/`;
 - `global/` is optional shared context, either a directory or local symlink;
 - `rules/` contains mandatory context-specific behavior;
 - `workflows/` stores repeatable procedures;
@@ -244,7 +244,7 @@ The source manifest at `global/manifest.json` identifies the GAMK source and str
 ```json
 {
   "format": "gamk-source",
-  "schema_version": 5,
+  "schema_version": 6,
   "repository_name": "gamk"
 }
 ```
@@ -254,7 +254,7 @@ A full or local consumer receives `.ai/global-manifest.json`:
 ```json
 {
   "format": "gamk-consumer",
-  "schema_version": 5,
+  "schema_version": 6,
   "source_url": null,
   "base_commit": "<full Git commit>",
   "installation_mode": "full"
@@ -263,7 +263,7 @@ A full or local consumer receives `.ai/global-manifest.json`:
 
 The consumer manifest records a credential-free source URL when available, the full source commit used for installation, the structural schema, and the installation mode. It never records the machine-specific absolute path stored in `.ai/global`.
 
-Schema 5 keeps active analysis folders directly under `.ai/analyses/`, moves completed or abandoned folders to `.ai/analyses/closed/done/` or `.ai/analyses/closed/wontdo/`, and represents project-local skills as `skills/<slug>/SKILL.md` folders cataloged by `skills/INDEX.md`. Every analysis is a folder with a required `README.md`; every skill is a folder with a required `SKILL.md`; supporting material stays inside the relevant folder. Existing consumer projects with schemas 2, 3, or 4 are not migrated or rewritten automatically. An agent-led, user-approved migration must preserve each analysis and skill folder, adapt the legacy paths, then update provenance only after the migration is complete.
+Schema 6 keeps active analysis folders directly under `.ai/analyses/`, moves completed or abandoned folders to `.ai/analyses/closed/done/` or `.ai/analyses/closed/wontdo/`, and represents project-local skills as `skills/<slug>/SKILL.md` folders cataloged by `skills/INDEX.md`. Active and paused work items are direct Markdown files under `.ai/work/`; planned items, pools, and closed items remain in their own directories. Creating and pending forms are direct Markdown files under `.ai/forms/`, distinguished by YAML status; answered forms remain under `.ai/forms/answered/`. Every analysis is a folder with a required `README.md`; every skill is a folder with a required `SKILL.md`; supporting material stays inside the relevant folder. Existing consumer projects with schemas 2 through 5 are not migrated or rewritten automatically. An agent-led, user-approved migration must preserve existing analyses, skills, tasks, and forms, adapt the legacy paths, then update provenance only after the migration is complete.
 
 GAMK still reads the previous `git-ai-global-source`, `git-ai-global-consumer`, and `git-ai-global` identifiers so existing installations are not made unreadable by the public rename. New installations write GAMK identifiers.
 
