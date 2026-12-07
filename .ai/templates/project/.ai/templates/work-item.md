@@ -6,7 +6,7 @@ origin: user conversation
 objective: <observable outcome>
 summary: <brief current-state summary>
 next_action: <immediate next action>
-updated: YYYY-MM-DD
+updated: YYYY-MM-DD_HH:MM
 progress:
   completed: 0
   total: 0
@@ -16,7 +16,7 @@ related_work: []
 
 # <Outcome-oriented title>
 
-> **Status:** `active` · **Updated:** `YYYY-MM-DD` · **Progress:** `0/0`
+> **Status:** `active` · **Updated:** `YYYY-MM-DD_HH:MM` · **Progress:** `0/0`
 
 ## Overview
 

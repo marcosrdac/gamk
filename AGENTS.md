@@ -18,10 +18,10 @@ If this file is in your context, you have already received the repository's root
 
 ### Worktree lifecycle
 
-A dedicated worktree is temporary execution space, not permanent project inventory. After implementation and verification pass and the user has chosen or authorized the delivery route, run the following as one uninterrupted handoff. For direct integration, close the task immediately before the merge to satisfy the Git invariant; if integration fails, reopen or checkpoint the task instead of claiming delivery.
+A dedicated worktree is temporary execution space, not permanent project inventory. After implementation and verification pass and the user has chosen or authorized the delivery route, complete the following as one uninterrupted handoff. If integration fails, reopen or checkpoint the task instead of claiming delivery.
 
-1. Close the task: move it to `work/closed/done/` or `work/closed/wontdo/`, leaving `work/doing/` empty.
-2. Verify tests and integrate the branch into the project's approved base branch.
+1. Immediately before direct integration, close the task: move it to `work/closed/done/` or `work/closed/wontdo/`, leaving `work/doing/` empty as required by the Git invariant.
+2. Integrate the branch into the project's approved base branch.
 3. From a different clean checkout of that base branch, confirm all of the following before cleanup:
    - the current checkout is the approved base branch;
    - the target is a registered worktree below `.git-worktrees/`;
@@ -67,8 +67,10 @@ A verified implementation in an isolated branch/worktree is an intermediate stat
 │       ├── done/
 │       └── wontdo/
 ├── logs/             # Chronological project journal
-├── wiki/             # Living project knowledge base
-│   └── INDEX.md      # Wiki page catalog and navigation entrypoint
+├── wiki/             # Flat living knowledge base
+│   ├── INDEX.md          # Global entrypoint
+│   ├── INDEX_<slug>.md   # Optional topic sub-index
+│   └── <slug>.md         # Wiki page
 ├── analyses/         # Research, evidence, analysis
 │   ├── YYYYMMDD_HHMM_slug/
 │   │   ├── README.md  # Required entrypoint
@@ -98,7 +100,7 @@ A verified implementation in an isolated branch/worktree is an intermediate stat
 
 **Discovery:** Treat `.ai/` as the repository's persistent memory. Explore directories using `ls`, `find`, `rg --files`, or equivalents. Use filename prefixes, sorting, and filtering for efficient navigation. Proactively inspect related files, follow references, and investigate dependencies, previous decisions, and documentation. When uncertain, expand the search rather than assume information is irrelevant. Never sacrifice understanding to reduce context consumption.
 
-**Relationship:** `work/` tracks every activity; other directories contain associated artifacts, knowledge, or operational resources. Every analysis, form creation, documentation change, or other substantive activity must be tracked by a work task.
+**Relationship:** Other `.ai/` directories hold artifacts, knowledge, and operational resources associated with work. Link each work item to the artifacts it produces or depends on.
 
 **Project instructions:** At startup, discover applicable project rules in `.ai/rules/` and read each rule relevant to the task before acting. Follow relevant workflows in `.ai/workflows/`, then consult project skills in `.ai/skills/` when they can improve the work. These project-local instructions are distinct from optional shared global context.
 
@@ -129,7 +131,7 @@ origin: user conversation
 objective: <observable outcome>
 summary: <brief current-state summary>
 next_action: <immediate next action>
-updated: YYYY-MM-DD
+updated: YYYY-MM-DD_HH:MM
 progress:
   completed: 0
   total: 0
@@ -144,7 +146,7 @@ Reference associated analyses, forms, decisions, wiki pages, and logs. Use the t
 
 ### Work-item maintenance
 
-- Keep YAML concise: use it for lifecycle/routing metadata, `objective`, a short `summary`, `next_action`, `updated`, progress counts, blockers, and related-work references. Do not duplicate the full plan, findings, or validation evidence there.
+- Keep YAML concise: use it for lifecycle/routing metadata, `objective`, a short `summary`, `next_action`, `updated`, progress counts, blockers, and related-work references. Store `updated` as `YYYY-MM-DD_HH:MM` using 24-hour time. Do not duplicate the full plan, findings, or validation evidence there.
 - Treat the Markdown body as the canonical task-specific narrative. Keep the `Overview` and `Work checklist` current throughout execution, not only at handoff.
 - Put the executable plan in checked Markdown tasks. Preserve completed items, add newly discovered work, and keep the checklist separate from acceptance criteria: executing the plan does not by itself prove the objective was achieved.
 - Keep `progress.completed` and `progress.total` as the compact count of checked and total checklist items, unless the Markdown explains a deliberately different measure.
@@ -155,14 +157,14 @@ Reference associated analyses, forms, decisions, wiki pages, and logs. Use the t
 - Maintain a reverse-chronological activity log. Preserve historical entries; correct factual errors explicitly rather than rewriting history to match the latest understanding.
 - Record exact validation commands, environment/scope, results, and whether evidence is local, CI, or hosted. Mark checks not run and explain why.
 - Omit optional sections that have no meaningful content. Do not invent findings, questions, decisions, or evidence to fill the template.
-- Synchronize YAML with the Markdown after meaningful state changes, especially `status`, `summary`, `next_action`, `updated`, progress counts, blockers, and delivery state.
+- Synchronize YAML with the Markdown after meaningful state changes, especially `status`, `summary`, `next_action`, `updated`, progress counts, blockers, and delivery state. Refresh `updated` in both YAML and the visible Markdown header whenever task content or state changes meaningfully.
 - Before ending or handing off a session, ensure another agent can resume from the task file without relying on conversation history.
 - When closing an item, preserve the checklist and validation evidence, update the owning wiki/current-state and backlog as applicable, set `next_action: none`, clear blockers, and move the file to the appropriate closed directory.
 
 ### Execution protocol
 
 1. **Inspect `doing/` first.** Read task documents by ascending `ORDER`, reconstruct their context, and continue the active task unless the user's objective overrides it. If none is active, resume the lowest-order paused task. At most one task should be active per worktree.
-2. **Completion:** a task's final completion requires its implementation, verification, and delivery boundary to succeed. Once the route is authorized, the final handoff may move the task to `closed/done/` immediately before integration when the Git invariant requires an empty `work/doing/`; if integration, PR, release, or cleanup is still awaiting a user choice, keep the task in `work/doing/` and ask proactively instead of presenting the implementation as complete.
+2. **Completion:** follow the delivery handoff rules in Workspace Isolation before closing a task.
 3. **Interruption:** checkpoint progress and next action, set `status: paused`, record reason/time, and insert the new active task ahead using a lower available `ORDER`. Preserve relative ordering. This supports last-paused-first-resumed by default.
 4. **External blocker:** record dependency, unblock condition, and checkpoint; move to `pool/blocked/`. When resolved, return to `doing/` or `next/` according to context.
 5. **Empty `doing/`:** promote the lowest-order task from `next/` to `doing/` as `010_...`, mark active, and execute.
@@ -199,16 +201,18 @@ Each log should explain **what happened, why it matters, and what comes next**, 
 
 ## 5. Wiki
 
-`wiki/INDEX.md` is the required navigation entrypoint whenever the wiki contains pages. Each page is a `wiki/<slug>.md` Markdown file listed in that index.
+`wiki/` is a flat collection: all wiki pages and index files live directly in this directory. Do not create topic, lifecycle, or content-type subdirectories. Wiki pages are `wiki/<slug>.md` files. `wiki/INDEX.md` is the global entrypoint; optional topic sub-indexes are named `wiki/INDEX_<slug>.md` (for example, `INDEX_deploy.md`).
 
 **`wiki/` is the living knowledge base and authoritative documentation of the repository.** It must enable agents and humans to understand the project without reconstructing its history.
 
-- Read `wiki/INDEX.md` before navigating the wiki, then open the pages relevant to the task.
-- Keep `wiki/INDEX.md` complete and concise: list every wiki page once with a relative link and a brief description of its scope.
+- Read `wiki/INDEX.md` before navigating, then read only the relevant topic sub-indexes and pages.
+- Keep `wiki/INDEX.md` concise and scannable. Link each topic sub-index once and list pages that are not assigned to a sub-index. Each wiki page must appear in exactly one index: the global index or one topic sub-index. Do not duplicate sub-indexed pages in the global catalog.
+- Create a topic sub-index proactively when the global index becomes hard to scan in one quick pass, combines distinct topics that are not usually relevant to the same task, or contains a section whose detail can be loaded only by agents working in that topic. For example, group deployment pages in `INDEX_deploy.md` and link that sub-index from `INDEX.md`. Use this to avoid making agents load unrelated wiki entries; do not wait for a fixed page count.
+- Keep each `INDEX_<slug>.md` focused and scannable: list each page in its scope once with a relative link and brief description. Keep all index files directly in `wiki/`; express hierarchy through index links, not directories.
 - Proactively search and consult existing wiki pages before making assumptions or implementing consequential changes.
 - Document architecture, behavior, concepts, interfaces, conventions, rationale, and established knowledge.
 - Create or update wiki pages when requested or when work materially changes documented understanding.
-- When a page is created, renamed, moved, removed, or its title or scope changes, update `wiki/INDEX.md` in the same change. For a routine wording correction that does not change the catalog entry, recheck the index and leave it unchanged if its entry remains accurate.
+- When a page is created, renamed, moved, removed, or its title or scope changes, update its owning index in the same change. When a topic sub-index is created, renamed, or removed, update `wiki/INDEX.md` and move its page listings so each page remains in exactly one index. For a routine wording correction that does not change an index entry, recheck the relevant index and leave it unchanged if the entry remains accurate.
 - Keep pages coherent, navigable, and current; link implementation, decisions, and analyses.
 - Investigate and correct outdated, contradictory, or unclear documentation.
 - Prefer consolidated knowledge over chronological narration; history belongs in `logs/` and `decisions/`.
@@ -218,7 +222,7 @@ The wiki should describe **what is currently understood and why**, not merely wh
 
 ## 6. Analyses
 
-Substantial research and analysis intended for both agents and human reading. Analyses are independent knowledge artifacts, but their execution is always tracked in `work/`.
+Substantial research and analysis for agents and humans. Each analysis is a standalone knowledge artifact, understandable without its originating task or conversation, and tracked by a separate work item under `work/` that links to its directory.
 
 ```text
 analyses/
@@ -242,21 +246,17 @@ analyses/
 - YAML must identify `status`, originating `work` task, and relevant relationships.
 - Use `status: active | paused` while the analysis is directly under `analyses/`; document interruptions.
 - Organize supporting material freely, preserving navigability and traceability.
-- Analyses may remain open, paused, or awaiting additional information while directly under `analyses/`; completed or abandoned analyses move as whole directories to `closed/done/` or `closed/wontdo/`.
-- Move the entire analysis directory, including `README.md` and supporting material; never move only its README.
+- Analyses may remain open, paused, or awaiting additional information while directly under `analyses/`; when complete or abandoned, move the entire analysis directory to `closed/done/` or `closed/wontdo/`.
 - Close as `done` when the defined research scope is satisfied; use `wontdo` for abandoned analyses, explaining why.
 - Separate evidence, interpretation, hypotheses, and unresolved questions.
 - Link resulting forms, decisions, wiki pages, and logs.
 - Transfer durable findings to `wiki/` when appropriate.
-- The task that tracks the work remains separate in `work/`; it references the analysis directory but does not replace it.
-
-Analyses are designed for repeated consultation, including directly by the user. They must remain understandable independently of their originating task or conversation.
 
 ## 7. Decisions
 
 `decisions/<YYYYMMDD>_<HHMM>_<slug>.md`
 
-`decisions/` is intentionally flat: every decision is one Markdown file directly under this directory. Do not create lifecycle, status, topic, or nested subdirectories such as `closed/done/`. If a decision is superseded, keep both files in this same directory and mark the relationship in their content; lifecycle folders belong to `work/` and `analyses/`, not `decisions/`.
+`decisions/` is intentionally flat: every decision is one Markdown file directly under this directory. Do not create lifecycle, status, topic, or nested subdirectories such as `closed/done/`.
 
 Record significant decisions arising from conversations, analyses, forms, or implementation.
 
@@ -265,7 +265,7 @@ Include the decision, context, rationale, alternatives considered, consequences,
 - Distinguish confirmed decisions from proposals, preferences, and unresolved questions.
 - Link originating work, analyses, forms, and relevant wiki pages.
 - Record decisions that constrain product behavior, architecture, scope, or future work.
-- Preserve historical decisions; explicitly reference superseded decisions rather than silently rewriting them.
+- When a decision is superseded, create a new file, preserve the old one, and link the relationship rather than rewriting history.
 - Update `wiki/` when decisions change the project's current understanding.
 - Record significant decisions in `logs/`.
 
@@ -323,13 +323,9 @@ A pending form may remain pending indefinitely without blocking unrelated work. 
 Rules contain mandatory context-specific instructions.
 
 - **Read every applicable rule before acting in its domain.**
-- Use the project/global indexes and directory listings to identify applicability; investigate further whenever scope is uncertain.
+- Discover applicable rules by listing `.ai/rules/` and optional `.ai/global/rules/`, consulting their indexes, and investigating whenever scope is uncertain.
 - Maintain a complete project-local rules index in `.ai/` documentation containing each filename and a brief scope. Global rules are indexed by `.ai/global/INDEX.md` or relevant global documentation.
 - When creating, renaming, or removing project-local rules, update their index immediately.
-
-**Rules index:**
-
-Discover applicable rules by listing `.ai/rules/` and optional `.ai/global/rules/`; read each applicable rule before acting in its domain.
 
 ## 10. Workflows
 
@@ -345,7 +341,7 @@ Workflows document established, repeatable procedures: development setup, deploy
 
 ## 11. Skills
 
-When project-local skills exist, `skills/` is a container of skill directories, `skills/INDEX.md` is their catalog, and each skill is a `skills/<YYYYMMDD>_<HHMM>_<slug>/` directory containing `SKILL.md`.
+When project-local skills exist, `skills/` is a container of skill directories and `skills/INDEX.md` is their catalog.
 
 Skills describe specialized agent capabilities, approaches, and reusable problem-solving methods. They may reference workflows, templates, rules, and other resources.
 
@@ -355,10 +351,6 @@ Skills describe specialized agent capabilities, approaches, and reusable problem
 - Consult available skills when they could improve the work.
 - Unlike rules, skills are optional unless explicitly required by an applicable instruction.
 - Update `skills/INDEX.md` in the same change whenever a project-local skill directory is created, renamed, moved, or removed, or when its scope changes. Global skills remain indexed by `.ai/global/INDEX.md` or relevant global documentation.
-
-**Skills index:**
-
-Discover installed skills by listing `.ai/skills/` and optional `.ai/global/skills/`.
 
 ## 12. Templates
 
@@ -375,7 +367,6 @@ Reusable structures for tasks, logs, decisions, analyses, forms, rules, workflow
 
 ## 13. Operating Principles
 
-- **Work first:** every substantive activity must be tracked in `.ai/work/`.
 - **Isolate execution:** use dedicated Git worktrees and branches unless explicitly instructed otherwise.
 - **Preserve continuity:** keep task progress, next actions, dependencies, branch, and worktree recoverable after any context reset.
 - **Investigate thoroughly:** explore repository knowledge, references, decisions, and dependencies before consequential changes.
