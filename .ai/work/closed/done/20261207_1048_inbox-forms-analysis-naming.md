@@ -4,9 +4,9 @@ branch: feat/schema9-inbox-analysis-forms
 worktree: .git-worktrees/schema9-inbox-analysis-forms
 origin: user conversation
 objective: Make .ai/inbox a temporary user-response queue, archive answered forms under their required originating analyses, and require descriptive artifact slugs.
-summary: Schema 9 instructions, installers, templates, and documentation are implemented and verified; the authorized integration, push, and worktree cleanup are being completed.
+summary: Schema 9 instructions, installers, templates, and documentation are implemented, verified, and integrated into main; the feature worktree and branch are removed.
 next_action: none
-updated: 2026-12-07_11:01
+updated: 2026-12-07_11:11
 progress:
   completed: 8
   total: 8
@@ -18,7 +18,7 @@ related_work:
 
 # Move open forms into inbox and analyses
 
-> **Status:** `done` · **Updated:** `2026-12-07_11:07` · **Progress:** `8/8`
+> **Status:** `done` · **Updated:** `2026-12-07_11:11` · **Progress:** `8/8`
 
 ## Overview
 
@@ -26,7 +26,7 @@ related_work:
 
 **Motivation:** The inbox should expose only live user interactions; completed records should live with the analysis that created and interprets them. Descriptive names should identify artifacts at a glance.
 
-**Current state:** Schema 9 instructions, generated root AGENTS, installers, migration guidance, templates, docs, and existing test expectations are updated. Relevant suites and the NixOS PowerShell probe passed. The user-authorized integration and cleanup are being completed.
+**Current state:** Schema 9 instructions, generated root AGENTS, installers, migration guidance, templates, docs, and existing test expectations are updated. Relevant suites and the NixOS PowerShell probe passed. The branch was integrated into local `main` at `e303c34`; its worktree and branch were safely removed.
 
 **Next action:** None.
 
@@ -126,7 +126,9 @@ related_work:
 | Agent instruction generator | `nix shell nixpkgs#python3 --command python3 .ai/skills/20261102_2005_agents-parity/tests/test_generate_mother_agents.py` | Passed: 1 test |
 | PowerShell wrappers | `nix shell nixpkgs#python3 --command python3 .ai/skills/20261102_2239_powershell-wrapper-validation/scripts/test_powershell_wrappers.py` | Passed: all Linux/NixOS probes; native Windows validation was not run |
 | Diff whitespace | `git diff --check` | Passed |
-| Base freshness | `git rev-parse main origin/main HEAD` | All three remain at `b6a01bd`; no rebase needed |
+| Base freshness before integration | `git rev-parse main origin/main HEAD` | All three were at `b6a01bd`; no rebase needed |
+| Integration | `git merge --ff-only feat/schema9-inbox-analysis-forms` | Fast-forwarded `main` to `e303c34` |
+| Worktree cleanup | `finish-worktree.py .git-worktrees/schema9-inbox-analysis-forms` dry run and `--apply` | Removed the clean, merged worktree and branch; `main` is the only registered worktree |
 
 ## Activity log
 
@@ -151,11 +153,19 @@ related_work:
 - **Evidence:** [Validation log](../logs/20261207_1107_validated-schema9-inbox-migration.md). No native Windows validation was run.
 - **Remaining:** Integrate into `main`, push, and clean up this worktree; these steps are authorized by the user's standing delivery instruction.
 
+### 2026-12-07 — Integrated schema 9 and cleaned its worktree
+
+- **Work:** Fast-forwarded `main` to `e303c34`, then ran the completed-worktree helper's dry run and apply steps.
+- **Result:** Schema 9 is integrated locally; `.git-worktrees/schema9-inbox-analysis-forms` and `feat/schema9-inbox-analysis-forms` were removed. Only the main worktree remains.
+- **Evidence:** [Integration log](../logs/20261207_1111_integrated-schema9-inbox-main.md).
+- **Remaining:** Push the updated `main` to `origin` as requested.
+
 ## Related resources
 
 - `.ai/decisions/20261207_1022_schema8-wiki-navigation.md`
 - `.ai/decisions/20261207_1053_inbox-analysis-form-lifecycle.md`
 - `.ai/logs/20261207_1053_implemented-inbox-analysis-form-structure.md`
 - `.ai/logs/20261207_1107_validated-schema9-inbox-migration.md`
+- `.ai/logs/20261207_1111_integrated-schema9-inbox-main.md`
 - `.ai/skills/20261102_2005_agents-parity/SKILL.md`
 - `.ai/skills/20261102_2005_structural-upgrade/SKILL.md`
