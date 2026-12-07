@@ -1,25 +1,27 @@
 ---
-status: active
+status: done
 branch: feat/merge-workflows-into-skills
 worktree: .git-worktrees/merge-workflows-into-skills
 origin: user conversation
 objective: Consolidate GAMK repeatable procedures into applicable skill packages and remove workflows as a separate installed category.
-summary: Consolidated procedures into skill packages; baseline suites pass, but main advanced with a separate schema 6 layout change, so both changes must be reconciled as schema 7 and revalidated.
-next_action: Rebase onto current main, combine both structural changes as schema 7, resolve conflicts, and rerun the full validation suite.
-updated: 2026-12-07_10:06
+summary: Combined the skills and root work/forms changes as schema 7, rebased onto main, resolved conflicts, and passed all suites; task closed immediately before authorized integration.
+next_action: none
+updated: 2026-12-07_10:18
 progress:
-  completed: 8
+  completed: 10
   total: 10
 blockers: []
 related_work:
   - .ai/decisions/20261207_0941_skills-own-procedures.md
+  - .ai/decisions/20261207_1013_schema7_combined-structure.md
   - .ai/logs/20261207_0941_merge-workflows-into-skills.md
   - .ai/logs/20261207_0958_skills-own-procedures-implemented.md
+  - .ai/logs/20261207_1016_rebased-schema7-workflows-into-skills.md
 ---
 
 # Consolidate workflows into skills
 
-> **Status:** `active` · **Updated:** `2026-12-07_10:06` · **Progress:** `8/10`
+> **Status:** `done` · **Updated:** `2026-12-07_10:18` · **Progress:** `10/10`
 
 ## Overview
 
@@ -27,11 +29,11 @@ related_work:
 
 **Motivation:** The separate workflows and skills categories make agents discover and reconcile overlapping material. Skills already have package directories capable of holding complete procedures and supporting assets.
 
-**Current state:** Implementation is in `.git-worktrees/merge-workflows-into-skills` on `feat/merge-workflows-into-skills`. The installer, generator, worktree-helper, and PowerShell suites pass on the original base `67d1379`. While the task was isolated, `main` advanced to `a5487cd` with a separate schema 6 change for root-level active work and open forms. The combined structure must use schema 7 and preserve both migrations. The active task is now at `.ai/work/010_20261207_0941_merge-workflows-into-skills.md`, matching current `main` layout.
+**Current state:** The feature branch is rebased on `main` commit `a5487cd` at `09e014e`. Conflict resolution preserves root-level work/forms and consolidates procedures into skills under schema 7. Installer, generator, cleanup-helper, and PowerShell suites all pass on the combined tree. The task is closed immediately before its user-authorized integration into `main`.
 
-**Next action:** Rebase onto current `main`, combine the two structural changes as schema 7, resolve overlaps, and rerun all checks before closing and integrating.
+**Next action:** None. The fast-forward and cleanup are the immediate delivery handoff following this closure.
 
-**Attention required:** Two independent changes both used schema 6. Keep the root-level work/forms layout from current `main` and increment the combined consumer schema to 7 so existing schema 6 installations receive the skills migration.
+**Attention required:** None. The user authorized direct integration into `main`; no push or PR was requested. If integration fails, reopen this task and record the blocker.
 
 ## Work checklist
 
@@ -43,22 +45,22 @@ related_work:
 
 - [x] Consolidate all three mother-local workflows into skill packages and remove the standalone workflow category.
 - [x] Update shared/mother instructions, rules, global index, README, and wiki to define skill applicability and required procedures.
-- [x] Bump consumer schema and update installers, migration guidance, and regression assertions for schema 6.
+- [x] Combine the parallel schema 6 changes under schema 7; update installers, migration guidance, manifests, and regression assertions.
 - [x] Record the architectural decision and update task/log/wiki memory.
 
 ### Validation and delivery
 
 - [x] Regenerate and check root `AGENTS.md`; inspect generated output and run `git diff --check`.
 - [x] Confirm the user-authorized delivery route: integrate into `main`; no push or PR was requested.
-- [ ] Rebase onto the latest `main`, combine both schema 6 changes as schema 7, and rerun all checks on the combined tree.
-- [ ] Close this task, integrate into `main`, and clean up only this task's worktree and merged branch.
+- [x] Rebase onto the latest `main`, preserve its root work/forms layout, combine both changes as schema 7, resolve overlaps, and rerun all checks.
+- [x] Close this task immediately before the user-authorized fast-forward into `main` and cleanup of only this task's worktree and merged branch.
 
 ## Acceptance criteria
 
 - [x] Skills are the only reusable procedure/capability package category; each package can contain its own scripts, references, assets, and other support.
 - [x] Applicable skill triggers require reading and following the skill, while rules remain mandatory constraints.
 - [x] All former workflow content is preserved in skills; no current instructions, tests, README, wiki, or installer behavior points to `.ai/workflows/` as an active category.
-- [x] Fresh installations do not create `workflows/`, and schema 5 consumers receive explicit, non-destructive migration guidance to schema 6.
+- [x] Fresh installations do not create `workflows/`, and schemas 5 and 6 receive explicit, non-destructive migration guidance to schema 7.
 - [x] The root AGENTS output remains generated from the consumer template plus mother-only extensions.
 
 ## Findings and investigations
@@ -96,7 +98,7 @@ related_work:
 | `.ai/templates/mother-AGENTS.extensions.md` | Mother-only skill discovery and update-instructions trigger | Updated |
 | `.ai/skills/` and `.ai/skills/INDEX.md` | Sole catalog for reusable procedures and guidance, including exclusive support files | Updated |
 | `.ai/workflows/` | Former standalone procedure category | Removed after content migration |
-| `scripts/install.py` and copy installers | Schema 6 layout and consumer migration prompt | Updated |
+| `scripts/install.py` and copy installers | Schema 7 layout and combined consumer migration prompt | Updated |
 | `README.md`, `global/INDEX.md`, `.ai/wiki/gamk.md` | Current architecture documentation | Updated |
 | `AGENTS.md` | Generated contract | Regenerated and checked |
 
@@ -114,9 +116,22 @@ related_work:
 | Generator parity check on original base `67d1379` | `nix shell nixpkgs#python3 --command python3 .ai/skills/20261102_2005_agents-parity/scripts/generate_mother_agents.py --check` | Passed: generated `AGENTS.md` is up to date |
 | Bash syntax on original base `67d1379` | `bash -n scripts/install.sh scripts/copy-install.sh` | Passed |
 | Diff whitespace on original base `67d1379` | `git diff --check HEAD` | Passed |
-| Combined tree after rebase | Same suites plus parity, Bash syntax, and diff checks | Pending; the base branch advanced after these baseline checks |
+| Installer suite on rebased combined tree `09e014e` | `PYTHONDONTWRITEBYTECODE=1 nix shell nixpkgs#python3 --command python3 scripts/test_install.py` | Passed: 50 tests |
+| Generator suite on rebased combined tree `09e014e` | `PYTHONDONTWRITEBYTECODE=1 nix shell nixpkgs#python3 --command python3 .ai/skills/20261102_2005_agents-parity/tests/test_generate_mother_agents.py` | Passed: 1 test |
+| Worktree-helper suite on rebased combined tree `09e014e` | `PYTHONDONTWRITEBYTECODE=1 nix shell nixpkgs#python3 --command python3 .ai/skills/20261102_2321_finish-completed-worktree/tests/test_finish_worktree.py` | Passed: 4 tests, including root and legacy active-task guards |
+| PowerShell wrapper suite on rebased combined tree `09e014e` | `PYTHONDONTWRITEBYTECODE=1 nix shell nixpkgs#python3 --command python3 .ai/skills/20261102_2239_powershell-wrapper-validation/scripts/test_powershell_wrappers.py` | Passed: all Linux/NixOS probes |
+| Generator parity check on rebased combined tree `09e014e` | `nix shell nixpkgs#python3 --command python3 .ai/skills/20261102_2005_agents-parity/scripts/generate_mother_agents.py --check` | Passed: generated `AGENTS.md` is up to date |
+| Bash syntax on rebased combined tree `09e014e` | `bash -n scripts/install.sh scripts/copy-install.sh` | Passed |
+| Staged diff whitespace on rebased combined tree `09e014e` | `git diff --cached --check` before completing rebase | Passed |
 
 ## Activity log
+
+### 2026-12-07 — Rebased and validated combined schema 7
+
+- **Work:** Rebased onto `main` commit `a5487cd`. Preserved its root-level work/forms structure and cleanup checks while consolidating workflows into skills. Resolved overlapping instruction, installer, test, README, and wiki changes. Assigned schema 7 because both independent changes had used schema 6 and recorded that resolution.
+- **Result:** Feature branch now starts at `a5487cd` and its implementation commit is `09e014e`. All combined-tree tests and checks passed; no unresolved conflict markers remain.
+- **Evidence:** Installer suite (50), generator suite (1), worktree-helper suite (4), PowerShell/NixOS probes, generator `--check`, Bash syntax, and staged diff check passed locally.
+- **Remaining:** Close this task, fast-forward into `main`, then clean only `.git-worktrees/merge-workflows-into-skills` and its merged feature branch.
 
 ### 2026-12-07 — Integration authorized; main advanced
 
@@ -142,7 +157,9 @@ related_work:
 ## Related resources
 
 - `.ai/decisions/20261207_0941_skills-own-procedures.md`
+- `.ai/decisions/20261207_1013_schema7_combined-structure.md`
 - `.ai/logs/20261207_0941_merge-workflows-into-skills.md`
 - `.ai/logs/20261207_0958_skills-own-procedures-implemented.md`
+- `.ai/logs/20261207_1016_rebased-schema7-workflows-into-skills.md`
 - `.ai/decisions/20261205_1229_skills-as-folders.md`
 - `.ai/skills/20261102_2005_structural-upgrade/SKILL.md`

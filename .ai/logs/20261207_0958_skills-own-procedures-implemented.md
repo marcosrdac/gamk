@@ -1,5 +1,5 @@
 ---
-work: .ai/work/010_20261207_0941_merge-workflows-into-skills.md
+work: .ai/work/closed/done/20261207_0941_merge-workflows-into-skills.md
 branch: feat/merge-workflows-into-skills
 worktree: .git-worktrees/merge-workflows-into-skills
 origin: user conversation

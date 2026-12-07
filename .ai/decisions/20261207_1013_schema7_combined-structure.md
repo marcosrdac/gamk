@@ -2,7 +2,7 @@
 status: accepted
 origin: User-authorized integration of parallel schema changes
 related_work:
-  - .ai/work/010_20261207_0941_merge-workflows-into-skills.md
+  - .ai/work/closed/done/20261207_0941_merge-workflows-into-skills.md
 related_decisions:
   - .ai/decisions/20261207_0936_root-active-work-and-forms.md
   - .ai/decisions/20261207_0941_skills-own-procedures.md

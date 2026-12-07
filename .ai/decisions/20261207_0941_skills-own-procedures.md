@@ -1,7 +1,7 @@
 # Skills own reusable procedures
 
 - **Status:** Accepted
-- **Origin:** User conversation on 2026-12-07; tracked in `.ai/work/010_20261207_0941_merge-workflows-into-skills.md`.
+- **Origin:** User conversation on 2026-12-07; tracked in `.ai/work/closed/done/20261207_0941_merge-workflows-into-skills.md`.
 - **Related:** `.ai/decisions/20261205_1229_skills-as-folders.md`; `.ai/decisions/20261102_2005_git-ai-global-mother-architecture.md`.
 
 ## Decision
