@@ -152,10 +152,10 @@ def main() -> int:
             raise AssertionError("copy install did not create the work directory")
         if (copy_target / ".ai" / "work" / "doing").exists():
             raise AssertionError("copy install created the obsolete doing directory")
-        if not (copy_target / ".ai" / "forms" / "answered").is_dir():
-            raise AssertionError("copy install did not create the answered forms archive")
-        if (copy_target / ".ai" / "forms" / "creating").exists() or (copy_target / ".ai" / "forms" / "pending").exists():
-            raise AssertionError("copy install created an obsolete forms state directory")
+        if not (copy_target / ".ai" / "inbox").is_dir():
+            raise AssertionError("copy install did not create the inbox")
+        if (copy_target / ".ai" / "forms").exists():
+            raise AssertionError("copy install created a top-level forms directory")
         if not (copy_target / ".ai" / "templates" / "work-item.md").is_file():
             raise AssertionError("copy install did not copy work-item.md")
         for template_name in ("wiki-index.md", "wiki-topic-index.md"):

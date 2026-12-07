@@ -16,6 +16,10 @@ related_work: []
 
 # <Outcome-oriented title>
 
+Name this task file with the applicable work-directory prefix and a lowercase kebab-case slug of normally three to six specific, descriptive words. The slug should identify the work at a glance; the timestamp does not replace the description.
+
+Name this task file with the applicable work-directory prefix and a lowercase kebab-case slug of normally three to six specific, descriptive words. The slug should identify the work at a glance; the timestamp does not replace the description.
+
 > **Status:** `active` · **Updated:** `YYYY-MM-DD_HH:MM` · **Progress:** `0/0`
 
 ## Overview

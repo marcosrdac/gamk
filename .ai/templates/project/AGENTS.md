@@ -82,8 +82,9 @@ A verified implementation in an isolated branch/worktree is an intermediate stat
 │   ├── INDEX_<slug>.md   # Optional topic sub-index
 │   └── <descriptive-slug>.md  # Wiki page
 ├── analyses/         # Research, evidence, analysis
-│   ├── YYYYMMDD_HHMM_slug/
+│   ├── YYYYMMDD_HHMM_<three-to-six-word-slug>/
 │   │   ├── README.md  # Required entrypoint
+│   │   ├── forms/     # Optional; answered forms from this analysis
 │   │   └── ...
 │   └── closed/
 │       ├── done/
@@ -92,9 +93,9 @@ A verified implementation in an isolated branch/worktree is an intermediate stat
 │           └── YYYYMMDD_HHMM_slug/
 ├── decisions/        # Significant decisions and rationale
 │   └── YYYYMMDD_HHMM_slug.md
-├── forms/            # Structured asynchronous user decisions
-│   ├── YYYYMMDD_HHMM_<slug>.md  # Creating or pending; YAML status distinguishes them
-│   └── answered/      # Completed forms
+├── inbox/             # Temporary queue for artifacts awaiting a user response
+│   ├── YYYYMMDD_HHMM_<slug>.md # Form in creating or pending state
+│   └── YYYYMMDD_HHMM_<slug>/   # Multi-file response-pending artifact
 ├── global/           # Optional shared context (directory or local symlink)
 ├── rules/            # Mandatory context-specific instructions
 ├── skills/           # Specialized agent capabilities
@@ -122,6 +123,8 @@ A verified implementation in an isolated branch/worktree is an intermediate stat
 
 - `work/` (root active tasks), `work/next/`: `<ORDER>_<YYYYMMDD>_<HHMM>_<slug>.md`
 - Other work directories: `<YYYYMMDD>_<HHMM>_<slug>.md`
+- For every new dated or slug-based artifact, use a lowercase kebab-case slug that normally contains three to six specific, descriptive words. The slug itself should make the subject clear at a glance; a timestamp says when it was created, not what it is about (for example, `compare-hosted-database-options`, not just `database`). Apply this to work items, logs, analyses, decisions, forms, wiki pages, skills, rules, templates, and supporting or user-facing artifacts. Required entrypoint names such as `README.md`, `INDEX.md`, and `SKILL.md` are fixed. Preserve existing names during unrelated work; when deliberately renaming an artifact, update its references in the same change.
+- A topic index such as `INDEX_deploy.md` may use a concise topic slug when that makes navigation clearer; do not pad an index name just to meet the usual slug length.
 - Timestamp = original creation time; immutable across moves.
 - `ORDER` = ascending execution precedence, independent per directory.
 - Start at `010`, `020`, `030`...; use gaps (`000`, `005`, `015`...) for insertions.
@@ -237,8 +240,10 @@ Substantial research and analysis for agents and humans. Each analysis is a stan
 
 ```text
 analyses/
-├── YYYYMMDD_HHMM_slug/
+├── YYYYMMDD_HHMM_<three-to-six-word-slug>/
 │   ├── README.md           # Required entrypoint
+│   ├── forms/              # Optional; answered forms from this analysis
+│   │   └── YYYYMMDD_HHMM_<descriptive-slug>.md
 │   └── ...                 # Research, evidence, analyses, figures
 └── closed/
     ├── done/
@@ -251,12 +256,14 @@ analyses/
             └── ...
 ```
 
-- Each analysis is a directory named `YYYYMMDD_HHMM_<slug>/`; never create an analysis as a loose Markdown file directly under `analyses/`.
+- Each analysis is a directory named `YYYYMMDD_HHMM_<slug>/`; its slug normally has three to six descriptive words. Never create an analysis as a loose Markdown file directly under `analyses/`.
 - Active or paused analyses live directly under `analyses/`, so listing that directory shows them immediately. Do not create an `analyses/doing/` directory.
 - `README.md` is required at the root of every analysis directory and controls the analysis's state, summarizing its objective, methodology, progress, findings, evidence, uncertainties, and next steps.
 - YAML must identify `status`, originating `work` task, and relevant relationships.
 - Use `status: active | paused` while the analysis is directly under `analyses/`; document interruptions.
 - Organize supporting material freely, preserving navigability and traceability.
+- Keep answered forms in an optional `forms/` subdirectory of their originating analysis. Do not create a generic `interactions/` directory; organize other completed artifacts within the analysis according to their purpose.
+- Before drafting a form, identify its originating analysis. If none exists, create a properly named analysis directory with its required `README.md` first, and record the form's purpose and context there.
 - Analyses may remain open, paused, or awaiting additional information while directly under `analyses/`; when complete or abandoned, move the entire analysis directory to `closed/done/` or `closed/wontdo/`.
 - Close as `done` when the defined research scope is satisfied; use `wontdo` for abandoned analyses, explaining why.
 - Separate evidence, interpretation, hypotheses, and unresolved questions.
@@ -280,27 +287,32 @@ Include the decision, context, rationale, alternatives considered, consequences,
 - Update `wiki/` when decisions change the project's current understanding.
 - Record significant decisions in `logs/`.
 
-## 8. Forms
+## 8. Inbox and forms
+
+The inbox is a flat, temporary queue for artifacts that are actively waiting for a user response, especially forms. Every item must link to its originating analysis. If no analysis exists, create a descriptive analysis directory with its required `README.md` before preparing the item. Track its creation and follow-up in a work item. Keep each pending item directly under `inbox/`; a multi-file artifact may use a descriptive folder there.
+
+An inbox item may remain there while waiting for a reply; it does not prevent unrelated work. When the user interaction is complete, move the artifact out of `inbox/` and into its originating analysis, organizing it according to its purpose. Do not create a generic `interactions/` folder. Forms use the analysis's `forms/` subdirectory as specified below.
 
 Forms enable **asynchronous, multi-question user decision-making without repeated conversational exchanges**. They are particularly useful when many interdependent operational choices require coherent user input.
 
 Lifecycle:
 
-`forms/<form>.md (status: creating) → forms/<form>.md (status: pending) → forms/answered/<form>.md (status: answered)`
+`inbox/<form>.md (status: creating) → inbox/<form>.md (status: pending) → analyses/<origin>/forms/<form>.md (status: answered)`
 
-Files: `<YYYYMMDD>_<HHMM>_<slug>.md`
+Use `<YYYYMMDD>_<HHMM>_<three-to-six-word-slug>.md` for a form. There is no top-level `.ai/forms/` directory and no answered archive under `.ai/inbox/`.
+Forms in the inbox use `status: creating` or `status: pending` in YAML; the status distinguishes these states, and neither state gets a subdirectory.
 
-The `forms/` root contains every form being created or awaiting user input as a Markdown file. Do not create `creating/` or `pending/` subdirectories. Root forms must declare `status: creating` or `status: pending`; YAML `status` is authoritative for distinguishing these two states. Answered forms declare `status: answered` and live in `answered/`.
+Every form must belong to an originating analysis. Before creating a form, use its existing analysis or create a named analysis with a required `README.md`; never create a form without this relationship. Record the analysis path in the form's YAML and link the form from the analysis README.
 
 ### Creating
 
 Creating a good form is substantive, often multi-stage work involving analysis, comparison, synthesis, and question design.
 
-- Track form creation in `work/`, preserving progress across sessions.
+- Track form creation in `work/`, preserving progress across sessions and linking both the form and its analysis.
 - Research alternatives, implications, examples, and dependencies before finalizing questions.
 - Consult originating analyses and relevant repository knowledge.
 - Use available form templates and adapt them to the decision context.
-- Record provenance in YAML: originating work, analyses, and/or user conversation. **If a form originates from an analysis, explicitly reference that analysis.**
+- Record provenance in YAML: originating work, required analysis, and relevant user conversation.
 
 ### Form quality
 
@@ -320,11 +332,11 @@ Avoid fragmented questions, unnecessary back-and-forth, or requiring the user to
 
 ### Pending and answered
 
-- When the form is complete and ready for user input, change its YAML status from `creating` to `pending`; keep the file at the root of `forms/`.
+- Keep forms being prepared in `inbox/` with `status: creating`. When ready for user input, set `status: pending` and leave the file in the same inbox location. Do not create `creating/` or `pending/` subdirectories.
 - **Immediately tell the user that the form is ready, provide its location, and explicitly request that they answer it.**
 - The user may answer asynchronously, incrementally, and only as extensively as desired.
-- Keep the pending form at the root of `forms/` until the user indicates that they have finished; never equate unanswered questions with rejection or implicit choices.
-- When finished, preserve all responses, set status to `answered`, and move the file to `forms/answered/`.
+- Keep the form in `inbox/` until the user explicitly indicates that they have finished; never equate unanswered questions with rejection or implicit choices.
+- When the user has finished, preserve all responses and form-specific supporting material, set status to `answered`, and move the same form file to `analyses/<origin>/forms/`. Keep supporting files with it when needed. Update the analysis README and work item links, then continue the related work.
 - Resume related work, record significant confirmed decisions in `decisions/`, and update the wiki when appropriate.
 
 A pending form may remain pending indefinitely without blocking unrelated work. Its originating task may be completed or blocked according to its actual completion criteria.

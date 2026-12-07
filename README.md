@@ -30,13 +30,13 @@ flowchart LR
         K["wiki/"]
         I["analyses/"]
         D["decisions/"]
-        F["forms/"]
+        N["inbox/"]
         R["rules/"]
         S["skills/"]
         T["templates/"]
         G["global/"]
 
-        W ~~~ L ~~~ K ~~~ I ~~~ D ~~~ F ~~~ R ~~~ S ~~~ T ~~~ G
+        W ~~~ L ~~~ K ~~~ I ~~~ D ~~~ N ~~~ R ~~~ S ~~~ T ~~~ G
     end
 
     style G fill:transparent,stroke:#666,stroke-dasharray: 5 5
@@ -175,7 +175,7 @@ The directories have distinct jobs:
 - `wiki/` is the current, consolidated project knowledge; `wiki/INDEX.md` catalogs and routes its pages;
 - `analyses/` stores substantial research with evidence and conclusions; active analysis folders are direct children, while completed or abandoned folders live under `closed/done/` or `closed/wontdo/`;
 - `decisions/` stores durable commitments and trade-offs as flat Markdown files directly in that directory; superseded decisions remain side by side and are marked in their content;
-- `forms/` stores structured, asynchronous user decisions: creating and pending forms are direct files in its root, and answered forms are archived in `answered/`;
+- `inbox/` is the flat, temporary queue for artifacts awaiting a user response. Each belongs to an analysis and, once the interaction ends, moves into that analysis according to its purpose; answered forms go in the analysis's `forms/` directory;
 - `global/` is optional shared context, either a directory or local symlink;
 - `rules/` contains mandatory context-specific behavior;
 - `skills/` packages reusable procedures and specialized approaches in folders with required `SKILL.md` entrypoints and a catalog in `skills/INDEX.md`; skill-specific scripts, tests, references, examples, and assets live under that skill;
@@ -242,7 +242,7 @@ The source manifest at `global/manifest.json` identifies the GAMK source and str
 ```json
 {
   "format": "gamk-source",
-  "schema_version": 8,
+  "schema_version": 9,
   "repository_name": "gamk"
 }
 ```
@@ -252,7 +252,7 @@ A full or local consumer receives `.ai/global-manifest.json`:
 ```json
 {
   "format": "gamk-consumer",
-  "schema_version": 8,
+  "schema_version": 9,
   "source_url": null,
   "base_commit": "<full Git commit>",
   "installation_mode": "full"
@@ -261,11 +261,11 @@ A full or local consumer receives `.ai/global-manifest.json`:
 
 The consumer manifest records a credential-free source URL when available, the full source commit used for installation, the structural schema, and the installation mode. It never records the machine-specific absolute path stored in `.ai/global`.
 
-Schema 8 includes schema 7's root-level active work and forms, analysis lifecycle, and skill-package model, and adds wiki index templates and navigation rules. Wiki pages remain flat in .ai/wiki/; INDEX.md keeps essential cross-cutting pages visible and routes specialized topics through one-level INDEX_<topic-slug>.md files. Each page uses a specific, informative, stable lowercase kebab-case filename and appears in exactly one index. The installed .ai/templates/wiki-index.md and .ai/templates/wiki-topic-index.md are starting points, not generic content pages.
+Schema 9 includes schema 8's root-level active work, analysis lifecycle, skill-package model, and wiki navigation, and uses `.ai/inbox/` as a temporary queue for user-response artifacts. Every form must have an originating analysis; answered forms move into that analysis's `forms/` directory. New artifact slugs normally use three to six descriptive lowercase kebab-case words; timestamps do not replace the subject description. Wiki pages remain flat in `.ai/wiki/`; `INDEX.md` keeps essential cross-cutting pages visible and routes specialized topics through one-level `INDEX_<topic-slug>.md` files. Each page appears in exactly one index. The installed `.ai/templates/wiki-index.md` and `.ai/templates/wiki-topic-index.md` are starting points, not generic content pages.
 
-Existing consumer projects with schemas 2 through 7 are not migrated or rewritten automatically. An agent-led, user-approved migration must preserve existing instructions, pages, filenames, links, analyses, skills, tasks, forms, and workflow procedures; apply each applicable earlier layout migration; reconcile legacy workflows into skills; install the wiki templates; review index routing; and update provenance only after all approved migration work is complete. Schema 7 consumers already have the work/forms and skills layouts and need the wiki migration only.
+Existing consumer projects with schemas 2 through 8 are not migrated or rewritten automatically. An agent-led, user-approved migration must preserve existing instructions, pages, filenames, links, analyses, skills, tasks, forms, and workflow procedures; apply each applicable earlier layout migration; reconcile legacy workflows into skills; install the wiki templates; review index routing; and move forms according to their originating analyses. Schema 8 consumers need the inbox-and-analysis forms migration; schema 7 consumers also need the wiki migration. Update provenance only after all approved migration work is complete.
 
-The reason for consolidating procedures into skill packages and requiring matching skills to be followed is recorded in [the skills-own-procedures decision](.ai/decisions/20261207_0941_skills-own-procedures.md). The combined schema 7 assignment is recorded in [the schema 7 decision](.ai/decisions/20261207_1013_schema7_combined-structure.md); schema 8 adds the wiki model in [the schema 8 decision](.ai/decisions/20261207_1022_schema8-wiki-navigation.md).
+The reason for consolidating procedures into skill packages and requiring matching skills to be followed is recorded in [the skills-own-procedures decision](.ai/decisions/20261207_0941_skills-own-procedures.md). The combined schema 7 assignment is recorded in [the schema 7 decision](.ai/decisions/20261207_1013_schema7_combined-structure.md); schema 8 adds the wiki model in [the schema 8 decision](.ai/decisions/20261207_1022_schema8-wiki-navigation.md); schema 9 defines the inbox and analysis-owned form lifecycle in [the schema 9 decision](.ai/decisions/20261207_1053_inbox-analysis-form-lifecycle.md).
 
 GAMK still reads the previous `git-ai-global-source`, `git-ai-global-consumer`, and `git-ai-global` identifiers so existing installations are not made unreadable by the public rename. New installations write GAMK identifiers.
 
@@ -321,9 +321,11 @@ gamk/
 │   │   └── <descriptive-page-slug>.md Wiki content
 │   ├── analyses/                    Active analysis folders and closed archive
 │   │   ├── YYYYMMDD_HHMM_slug/      Active analysis with required README.md
+│   │   │   └── forms/               Answered forms belonging to this analysis
 │   │   └── closed/{done,wontdo}/    Completed or abandoned analysis folders
 │   ├── decisions/                   Architectural commitments (flat Markdown files)
 │   │   └── YYYYMMDD_HHMM_slug.md
+│   ├── inbox/                        Artifacts being prepared or awaiting user response
 │   ├── templates/
 │   │   ├── work-item.md             Convenience link to the shared task template
 │   │   └── project/                 Local consumer template package
@@ -419,6 +421,7 @@ Native Windows validation is still required for NTFS symlink permissions, `cmd.e
 - [Skills decision](.ai/decisions/20261207_0941_skills-own-procedures.md) — why skills now contain reusable procedures;
 - [Schema 7 decision](.ai/decisions/20261207_1013_schema7_combined-structure.md) — why root work/forms and skills use schema 7;
 - [Schema 8 decision](.ai/decisions/20261207_1022_schema8-wiki-navigation.md) — why wiki routing and templates use schema 8;
+- [Schema 9 decision](.ai/decisions/20261207_1053_inbox-analysis-form-lifecycle.md) — why response-pending artifacts use a temporary inbox and completed forms live with their originating analysis;
 - [Wiki root index](.ai/wiki/INDEX.md) — essential references and topic routing;
 - [Consumer topic index](.ai/wiki/INDEX_consumer-installation-and-migration.md) — scoped installation and migration references;
 - [GAMK source and consumer model](.ai/wiki/gamk-source-and-consumer-model.md) — source repository, consumer templates, distribution model, and worktree lifecycle;

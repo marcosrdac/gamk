@@ -75,7 +75,11 @@ class InstallerTests(unittest.TestCase):
         self.assertIn("move each loose project-local skill Markdown file", result.stdout)
         self.assertIn("Every migrated or newly created skill directory must contain `SKILL.md`", result.stdout)
         self.assertIn("Wiki-index migration (schema 7 to 8):", result.stdout)
-        self.assertIn("Update consumer provenance to schema 8", result.stdout)
+        self.assertIn("Inbox-and-analysis forms migration (schema 8 to 9):", result.stdout)
+        self.assertIn("Move creating and pending form Markdown files from `.ai/forms/` to `.ai/inbox/`", result.stdout)
+        self.assertIn("Move answered forms and their form-specific supporting material from `.ai/forms/answered/`", result.stdout)
+        self.assertIn("Update consumer provenance to schema 9", result.stdout)
+        self.assertIn("do not write schema 8 provenance as an intermediate state", result.stdout)
         self.assertIn("Work-and-forms layout migration (schemas 5 and earlier):", result.stdout)
         self.assertIn("Move each Markdown file from `work/doing/` to `work/`", result.stdout)
         self.assertIn("Creating and pending forms now live directly in `forms/`", result.stdout)
@@ -110,6 +114,9 @@ class InstallerTests(unittest.TestCase):
             "update its owning index in the same change",
             "Each analysis is a directory named `YYYYMMDD_HHMM_<slug>/`",
             "Active or paused analyses live directly under `analyses/`",
+            "Every form must belong to an originating analysis",
+            "When the user has finished, preserve all responses and form-specific supporting material, set status to `answered`, and move the same form file to `analyses/<origin>/forms/`",
+            "three to six specific, descriptive words",
             "move the entire analysis directory to `closed/done/` or `closed/wontdo/`",
             "`decisions/` is intentionally flat",
             "every decision is one Markdown file directly under this directory",
@@ -126,7 +133,7 @@ class InstallerTests(unittest.TestCase):
             "## 5. Wiki",
             "## 6. Analyses",
             "## 7. Decisions",
-            "## 8. Forms",
+            "## 8. Inbox and forms",
             "## 9. Rules",
             "Every skill's `SKILL.md` must state when it applies",
             "read and follow each applicable `SKILL.md` completely",
@@ -162,10 +169,10 @@ class InstallerTests(unittest.TestCase):
             REPOSITORY / ".ai" / "templates" / "project" / "AGENTS.md",
         ):
             text = path.read_text(encoding="utf-8")
-            tree = text.split("```text\n.ai/\n", 1)[1].split("```", 1)[0]
+            tree = text.split("```text\n", 1)[1].split("```", 1)[0].split(".ai/\n", 1)[1]
             analyses = tree.split("├── analyses/", 1)[1].split("├── decisions/", 1)[0]
-            decisions = tree.split("├── decisions/", 1)[1].split("├── forms/", 1)[0]
-            forms = tree.split("├── forms/", 1)[1].split("├── global/", 1)[0]
+            decisions = tree.split("├── decisions/", 1)[1].split("├── inbox/", 1)[0]
+            inbox = tree.split("├── inbox/", 1)[1].split("├── global/", 1)[0]
             work = tree.split("├── work/", 1)[1].split("├── logs/", 1)[0]
             skills = tree.split("├── skills/", 1)[1].split("└── templates/", 1)[0]
             templates = tree.split("└── templates/", 1)[1]
@@ -176,17 +183,17 @@ class InstallerTests(unittest.TestCase):
                 self.assertIn("pool/", work)
                 self.assertIn("closed/", work)
                 self.assertNotIn("doing/", work)
-            with self.subTest(path=path, section="forms"):
-                self.assertIn("YYYYMMDD_HHMM_<slug>.md", forms)
-                self.assertIn("YAML status distinguishes them", forms)
-                self.assertIn("answered/", forms)
-                self.assertNotIn("creating/", forms)
-                self.assertNotIn("pending/", forms)
+            with self.subTest(path=path, section="inbox"):
+                self.assertIn("YYYYMMDD_HHMM_<slug>.md", inbox)
+                self.assertIn("creating or pending state", inbox)
+                self.assertNotIn("answered/", inbox)
+                self.assertNotIn("forms/", inbox)
 
             with self.subTest(path=path, section="analyses"):
                 for line in (
-                    "│   ├── YYYYMMDD_HHMM_slug/",
+                    "│   ├── YYYYMMDD_HHMM_<three-to-six-word-slug>/",
                     "│   │   ├── README.md",
+                    "│   │   ├── forms/",
                     "│   │   └── ...",
                     "│   └── closed/",
                     "│       ├── done/",
@@ -419,10 +426,8 @@ class InstallerTests(unittest.TestCase):
         self.assertTrue((root / "AGENTS.md").is_file())
         self.assertTrue((root / ".ai" / "work").is_dir())
         self.assertFalse((root / ".ai" / "work" / "doing").exists())
-        self.assertTrue((root / ".ai" / "forms").is_dir())
-        self.assertTrue((root / ".ai" / "forms" / "answered").is_dir())
-        self.assertFalse((root / ".ai" / "forms" / "creating").exists())
-        self.assertFalse((root / ".ai" / "forms" / "pending").exists())
+        self.assertTrue((root / ".ai" / "inbox").is_dir())
+        self.assertFalse((root / ".ai" / "forms").exists())
         self.assertTrue((root / ".ai" / "analyses").is_dir())
         self.assertTrue((root / ".ai" / "analyses" / "closed" / "done").is_dir())
         self.assertTrue((root / ".ai" / "analyses" / "closed" / "wontdo").is_dir())
@@ -453,11 +458,12 @@ class InstallerTests(unittest.TestCase):
         )
         self.assertIn("ignore `.ai/global`", result.stdout)
 
-    def test_schema_8_layout_has_root_work_forms_wiki_templates_and_no_workflows(self):
-        self.assertEqual(install.SCHEMA_VERSION, 8)
+    def test_schema_9_layout_has_root_work_inbox_wiki_templates_and_no_workflows(self):
+        self.assertEqual(install.SCHEMA_VERSION, 9)
         self.assertIn("work", install.PROJECT_DIRECTORIES)
-        self.assertIn("forms", install.PROJECT_DIRECTORIES)
-        self.assertIn("forms/answered", install.PROJECT_DIRECTORIES)
+        self.assertIn("inbox", install.PROJECT_DIRECTORIES)
+        self.assertNotIn("forms", install.PROJECT_DIRECTORIES)
+        self.assertNotIn("forms/answered", install.PROJECT_DIRECTORIES)
         self.assertNotIn("work/doing", install.PROJECT_DIRECTORIES)
         self.assertNotIn("forms/creating", install.PROJECT_DIRECTORIES)
         self.assertNotIn("forms/pending", install.PROJECT_DIRECTORIES)
@@ -472,6 +478,8 @@ class InstallerTests(unittest.TestCase):
             REPOSITORY / "scripts" / "copy-install.ps1",
         ):
             text = wrapper.read_text(encoding="utf-8")
+            self.assertIn("inbox", text)
+            self.assertNotIn("forms/answered", text)
             self.assertIn("analyses/closed/done", text)
             self.assertIn("analyses/closed/wontdo", text)
             self.assertNotIn("analyses/doing", text)
@@ -915,9 +923,8 @@ class InstallerTests(unittest.TestCase):
         self.assertTrue((root / "AGENTS.md").is_file())
         self.assertTrue((root / ".ai" / "work").is_dir())
         self.assertFalse((root / ".ai" / "work" / "doing").exists())
-        self.assertTrue((root / ".ai" / "forms" / "answered").is_dir())
-        self.assertFalse((root / ".ai" / "forms" / "creating").exists())
-        self.assertFalse((root / ".ai" / "forms" / "pending").exists())
+        self.assertTrue((root / ".ai" / "inbox").is_dir())
+        self.assertFalse((root / ".ai" / "forms").exists())
         self.assertTrue((root / ".ai" / "templates" / "work-item.md").is_file())
         self.assertTrue((root / ".ai" / "templates" / "wiki-index.md").is_file())
         self.assertTrue((root / ".ai" / "templates" / "wiki-topic-index.md").is_file())

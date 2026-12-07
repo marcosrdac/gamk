@@ -22,6 +22,7 @@ Every substantive activity has a work item directly under `.ai/work/`; task file
 - [Consumer installation and migration](INDEX_consumer-installation-and-migration.md) — consumer install modes, safety boundaries, and approved upgrades.
 - [Wiki navigation decision](../decisions/20261207_0932_hierarchical-wiki-navigation.md) — why essential pages stay visible while specialized subjects use topic indexes.
 - [Schema 8 decision](../decisions/20261207_1022_schema8-wiki-navigation.md) — how the wiki change fits the complete installed structure.
+- [Schema 9 decision](../decisions/20261207_1053_inbox-analysis-form-lifecycle.md) — why response-pending artifacts use a temporary inbox and completed forms live with their originating analysis.
 - [README installation guide](../../README.md#install-gamk-into-another-project) — user-facing commands and setup.
 - [Instruction parity skill](../skills/20261102_2005_agents-parity/SKILL.md) — changing shared or mother instructions.
 - [Skills decision](../decisions/20261207_0941_skills-own-procedures.md) — why procedures and specialized guidance share skill packages.

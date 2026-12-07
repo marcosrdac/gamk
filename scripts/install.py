@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Sequence
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 PROJECT_NAME = "GAMK"
 PROJECT_SLUG = "gamk"
 SOURCE_MANIFEST_FORMAT = "gamk-source"
@@ -22,7 +22,7 @@ LEGACY_CONSUMER_MANIFEST_FORMAT = "git-ai-global-consumer"
 LEGACY_REPOSITORY_NAME = "git-ai-global"
 MANIFEST = Path(".ai/global-manifest.json")
 PROJECT_DIRECTORIES = (
-    "decisions", "forms", "forms/answered",
+    "decisions", "inbox",
     "analyses/closed/done", "analyses/closed/wontdo",
     # The installer creates the skills container; project-owned skill packages
     # are intentionally not generated from mother-local skills.
@@ -349,6 +349,7 @@ Skills-layout migration:
 - Do not rewrite existing skills or provenance automatically; update the consumer schema only after the approved migration is complete.
 
 Work-and-forms layout migration (schemas 5 and earlier):
+- This is an intermediate step for older consumers. After completing applicable earlier migrations, also apply the schema 8-to-9 inbox-and-analysis forms migration below before updating provenance.
 - Active or paused work items now live as Markdown files directly in `work/`; `work/next/`, `work/pool/`, and `work/closed/` keep their existing roles.
 - Move each Markdown file from `work/doing/` to `work/`, preserving its filename, YAML, Markdown body, timestamp, and ordering prefix. If a destination filename already exists, compare and reconcile the two records deliberately; never overwrite either one automatically.
 - Creating and pending forms now live directly in `forms/`, distinguished by their YAML `status`; only answered forms remain in `forms/answered/`.
@@ -371,7 +372,15 @@ Wiki-index migration (schema 7 to 8):
 - Keep the wiki filesystem flat. Keep essential cross-cutting pages directly in wiki/INDEX.md; route specialized groups through focused wiki/INDEX_<topic-slug>.md files when that reduces unrelated reading. Catalog every content page exactly once across the root and topic indexes.
 - Use informative, specific, stable, lowercase kebab-case page slugs. Treat renaming existing pages as a separate, explicit change and update all links together.
 - For schemas 6 and earlier, apply each relevant earlier layout migration after inspecting the actual consumer tree; preserve all existing content and resolve collisions deliberately.
-- Update consumer provenance to schema 8 only after the complete user-approved migration is finished.
+- During an upgrade to schema 9, do not write schema 8 provenance as an intermediate state. Update consumer provenance to schema 9 only after all applicable migrations, including the schema 8-to-9 step below, are complete.
+
+Inbox-and-analysis forms migration (schema 8 to 9):
+- Schema 9 replaces the top-level `forms/` lifecycle with a flat `.ai/inbox/` for artifacts awaiting a user response, especially forms. Every form must identify an originating analysis.
+- Move creating and pending form Markdown files from `.ai/forms/` to `.ai/inbox/`, preserving filenames, YAML, content, status, and any form-specific supporting material. Do not move answered forms into the inbox.
+- Move answered forms and their form-specific supporting material from `.ai/forms/answered/` into the `forms/` subdirectory of their originating analysis. If an answer lacks a usable analysis reference, inspect its content and related work to establish the analysis context; create a descriptive analysis directory with `README.md` when necessary, and document reconstructed context and remaining uncertainty without inventing historical facts.
+- Update each form's analysis provenance, the analysis `README.md`, linked work items, and other references affected by the move. Keep `inbox/` and each analysis `forms/` directory flat unless the artifact itself requires supporting material.
+- Inspect destination collisions and reconcile them deliberately; never overwrite or discard either record. Preserve unrelated files and do not remove legacy `forms/` directories until they are empty after review.
+- Update consumer provenance to schema 9 only after the complete user-approved migration is finished. Consumers older than schema 8 must also complete each applicable earlier migration above.
 
 Preserve project instructions, current behavior, and legacy material. Integrate an existing root AGENTS.md responsibly; do not replace it wholesale. Explain structural changes and tradeoffs, identify legacy content requiring reconstruction, and ask the user before consequential or uncertain edits. Do not delete residual files merely to match the template.
 
